@@ -27,3 +27,62 @@
 .sheet-control input:focus-visible{outline:2px solid #75401c;outline-offset:2px}
 @media(max-width:680px){.page-home .four-products{grid-template-columns:minmax(0,1fr);gap:40px}.page-home .four-products .catalog-product{gap:12px}.price-sample{aspect-ratio:auto;min-height:172px}}
 @media(prefers-reduced-motion:reduce){.sample-showcase .product-screen img{transition:none}}
+
+.demo-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  order: 2;
+}
+.demo-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 4px;
+  background: #302018;
+  color: #ffab77;
+  font-weight: 600;
+  font-size: .94rem;
+}
+.demo-action:hover { background: #482b1b; }
+.demo-actions .text-link { min-height: 44px; font-size: .94rem; }
+.product-example-copy .demo-actions { margin-top: 18px; }
+.demo-intro { padding: clamp(24px, 4vw, 60px) 0 clamp(28px, 4vw, 64px); }
+.demo-intro .breadcrumb { margin-bottom: 26px; }
+.demo-intro h1 { font-size: clamp(2.5rem, 5vw, 4.9rem); max-width: 17ch; }
+.demo-intro > p { margin-top: 12px; }
+.demo-directory {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin: 30px 0 0;
+  list-style: none;
+  padding: 0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.demo-entry {
+  display: grid;
+  align-content: center;
+  height: 100%;
+  gap: 4px;
+  padding: clamp(16px, 2.4vw, 30px);
+  background: #191817;
+}
+.demo-entry strong {
+  font: 600 clamp(1.15rem, 1.7vw, 1.55rem)/1.2 var(--display);
+  color: #ffac79;
+  text-decoration: underline;
+  text-decoration-color: #79523b;
+  text-underline-offset: 4px;
+}
+.demo-entry span { color: #d0cbc5; line-height: 1.5; }
+.demo-entry:hover, .demo-entry:focus-visible { background: #2b211a; }
+.demo-entry:focus-visible { outline-offset: -3px; }
+.demo-portfolio-title { margin-bottom: 24px; }
+@media (max-width: 680px) {
+  .demo-directory { grid-template-columns: 1fr; gap: 3px; margin-top: 20px; }
+  .demo-intro .breadcrumb { margin-bottom: 18px; }
+}

@@ -1,0 +1,109 @@
+.proposal-page {
+  max-width: 1280px;
+  padding-top: clamp(20px, 3vw, 44px);
+  padding-bottom: clamp(52px, 7vw, 100px);
+}
+.proposal-page .breadcrumb { margin-bottom: clamp(24px, 4vw, 52px); }
+.proposal-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas: "intro form" "followup form";
+  align-items: start;
+  gap: clamp(32px, 5vw, 70px) clamp(32px, 6vw, 92px);
+}
+.proposal-intro { grid-area: intro; }
+.proposal-intro h1 {
+  font-size: clamp(3rem, 6.7vw, 6.8rem);
+  line-height: .99;
+  letter-spacing: -.06em;
+}
+.proposal-intro > p { margin: 20px 0 12px; max-width: 34ch; font-size: 1.06rem; }
+.proposal-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--hot);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.proposal-followup { grid-area: followup; max-width: 38ch; }
+.proposal-followup h2 { font-size: 1.5rem; margin-bottom: 12px; }
+.proposal-signature { margin-top: 20px; padding-left: 13px; border-left: 3px solid var(--hot); }
+.proposal-signature strong, .proposal-signature span { display: block; }
+.proposal-signature strong { color: var(--white); }
+.proposal-signature span { font-size: .9rem; }
+.page-contact .proposal-layout .contact-form {
+  grid-area: form;
+  min-width: 0;
+  margin: 0;
+  padding: clamp(20px, 3.4vw, 48px);
+  border: 0;
+  border-radius: 8px;
+  background: #f5f1e9;
+  color: #23211f;
+  color-scheme: light;
+}
+.proposal-layout .contact-form h2 {
+  margin-bottom: 26px;
+  color: #23211f;
+  font-size: clamp(1.65rem, 2.6vw, 2.35rem);
+}
+.proposal-layout .field { margin-bottom: 16px; }
+.proposal-layout .field-row { gap: 0 14px; }
+.proposal-layout .field label { color: #302c27; margin-bottom: 6px; }
+.proposal-layout .field :is(input, select, textarea) {
+  color: #27241f;
+  background-color: #fffcf7;
+  border: 1px solid #aaa49a;
+  border-radius: 4px;
+}
+.proposal-layout .field select {
+  appearance: none;
+  padding-right: 38px;
+  background-image: linear-gradient(45deg,transparent 50%,#584632 50%),linear-gradient(135deg,#584632 50%,transparent 50%);
+  background-position: calc(100% - 19px) center, calc(100% - 14px) center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+.proposal-layout .field textarea { min-height: 106px; }
+.proposal-layout .field ::placeholder { color: #69645d; }
+.proposal-layout .field :is(input, select, textarea):focus { border-color: #8d461c; outline: 2px solid #8d461c; outline-offset: 1px; }
+.proposal-layout .field [aria-invalid=true] { border-color: #9a331e; }
+.proposal-layout :is(.consent-note, .help, .message-length, .optional) { color: #58524b; }
+.proposal-layout .message-guidance { flex-wrap: wrap; gap: 0 10px; }
+.proposal-layout .contact-optional { border-color: #c9c1b2; margin-bottom: 16px; }
+.proposal-layout .contact-optional summary { min-height: 44px; padding-block: 10px; }
+.proposal-layout .contact-optional summary::after { color: #80421d; }
+.proposal-layout .consent-note a { color: #633413; text-decoration: underline; }
+.proposal-layout .submit-button { background: var(--hot); color: #211b16; border: 0; min-height: 48px; }
+.proposal-layout .submit-button:hover { background: #ff9c61; }
+.proposal-layout .form-status { margin-top: 10px; min-height: 0; color: #3e372f; }
+.proposal-layout .form-status:empty { margin: 0; }
+.proposal-layout .form-error, .proposal-layout .form-status:is([data-state=error],[data-state=offline]) { color: #8f301b; }
+.page-prices .proposal-points {
+  padding: clamp(18px, 3vw, 36px);
+  border-radius: 6px;
+  background: #f5f1e9;
+}
+.page-prices .proposal-points dt { color: #29241f; }
+.page-prices .proposal-points dd { color: #514c45; }
+.page-thanks .simple-page .actions { justify-content: inherit; }
+@media (max-width: 790px) {
+  .proposal-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas: "intro" "form" "followup";
+    gap: 26px;
+  }
+  .proposal-intro h1 br { display: none; }
+  .proposal-intro > p { max-width: 43ch; margin-top: 12px; margin-bottom: 2px; }
+}
+@media (max-width: 420px) {
+  .proposal-page { width: calc(100% - 32px); padding-inline: 0; }
+  .page-contact .proposal-layout .contact-form { padding: 20px 16px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .proposal-layout :is(a, button, input, select, textarea) { transition: none; }
+}

@@ -644,6 +644,8 @@
   },
   {
     "repo": "coffee_five_site",
+    "demo": "https://gabrielsantanabr.github.io/coffee_five_site/",
+    "demo_label": "Abrir o cardápio",
     "name": "Coffee Five",
     "category": "Web",
     "status": "Proposta de site",

@@ -153,3 +153,18 @@ test('paid traffic links preselect the enquiry and submit the matching service',
   assert.equal(f.requests.length,1);
   assert.equal(f.requests[0].payload.Projeto,'Tráfego pago');
 });
+
+test('changing service clears an untouched suggestion and keeps the visitor’s description',async()=>{
+  const fixture=contactFixture({service:'',message:'',search:'?service=web&project=Coffee%20Five'});
+  const {service,message}=fixture.form.elements;
+  assert.match(message.value,/Coffee Five/);
+  service.value='sistemas';
+  await service.emit('change');
+  assert.equal(message.value,'');
+  assert.match(message.placeholder,/pet shop/);
+  message.value='Quero organizar os clientes da minha loja.';
+  service.value='financeiro';
+  await service.emit('change');
+  assert.equal(message.value,'Quero organizar os clientes da minha loja.');
+  assert.match(message.placeholder,/caixa/);
+});

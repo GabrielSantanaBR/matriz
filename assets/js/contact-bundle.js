@@ -40,27 +40,46 @@ if (form) {
   const requestedService = params.get('service');
   const mapped = Object.hasOwn(SERVICE_LABELS,requestedService) ? requestedService : (Object.hasOwn(LEGACY_SERVICES,requestedService) ? LEGACY_SERVICES[requestedService] : undefined);
   if (mapped && !form.elements.service.value) form.elements.service.value = mapped;
-  const interest = document.getElementById('contact-interest');
+  const project = cleanText(params.get('project'), 100);
+  const plan = cleanText(params.get('plan'), 60);
+  const description = form.elements.message;
+  const serviceField = form.elements.service;
+  const initialMessage = project || plan
+    ? `Tenho interesse em ${project || 'uma solução'}${plan ? `, com ${plan} como referência` : ''}. Gostaria de entender as opções, o prazo e o investimento. `
+    : '';
+  if (!description.value) description.value = initialMessage;
+  const count = document.getElementById('message-length');
+  const updateLength = () => {
+    if (count) count.textContent = `${description.value.length.toLocaleString('pt-BR')} / 2.500`;
+  };
+  const hints = {
+    financeiro: 'Quero saber quais contas vencem nesta semana e quanto entrou no caixa.',
+    web: 'Tenho uma confeitaria e quero que o cliente veja os sabores e peça pelo WhatsApp.',
+    sistemas: 'Tenho um pet shop e preciso reunir os clientes, as propostas e os horários.',
+    planilhas: 'Quero calcular o preço dos meus produtos a partir do custo e da margem.',
+    trafego: 'Quero divulgar meus serviços de reforma para quem pesquisa na minha cidade.',
+  };
   const whatsapp = document.getElementById('whatsapp-contact');
-  const updateInterest = () => {
+  const updateService = () => {
+    const value = serviceField.value;
+    description.placeholder = hints[value] || 'Conte o que faz hoje e o que gostaria de facilitar.';
     if (whatsapp) {
       const link = new URL(whatsapp.href);
-      const service = SERVICE_LABELS[form.elements.service.value];
-      link.searchParams.set('text', service && form.elements.service.value !== 'outro'
-        ? 'Olá, Gabriel! Tenho interesse em ' + service + '.'
+      const label = SERVICE_LABELS[value];
+      link.searchParams.set('text', label && value !== 'outro'
+        ? 'Olá, Gabriel! Tenho interesse em ' + label + '.'
         : 'Olá, Gabriel! Quero conversar sobre o meu negócio com a MATRIZ.');
       whatsapp.href = link.href;
     }
-    if (interest) interest.textContent = form.elements.service.value ? form.elements.service.selectedOptions[0]?.textContent : 'Vamos descobrir juntos o que você precisa.';
   };
-  form.elements.service.addEventListener('change', updateInterest);
-  updateInterest();
-  const project = cleanText(params.get('project'),100), plan = cleanText(params.get('plan'),60);
-  if ((project || plan) && !form.elements.message.value) form.elements.message.value = `Tenho interesse em ${project || 'uma solução'}${plan ? `, com ${plan} como referência` : ''}. Gostaria de entender as opções, o prazo e o investimento. `;
-  const count = document.getElementById('message-length');
-  const updateLength = () => { if (count) count.textContent = `${form.elements.message.value.length.toLocaleString('pt-BR')} / 2.500`; };
-  form.elements.message.addEventListener('input', updateLength);
+  updateService();
   updateLength();
+  serviceField.addEventListener('change', () => {
+    if (description.value === initialMessage && serviceField.value !== mapped) description.value = '';
+    updateService();
+    updateLength();
+  });
+  description.addEventListener('input', updateLength);
   const attemptKey = 'matriz-contact-attempt';
   const getLast = () => { try { return Number(sessionStorage.getItem(attemptKey)) || 0; } catch { return 0; } };
   const saveLast = value => { try { sessionStorage.setItem(attemptKey,String(value)); } catch { /* Private mode can disable storage. */ } };
@@ -107,7 +126,7 @@ if (form) {
     } catch (error) {
       if (error.name === 'AbortError') message('O envio demorou mais que o esperado. Seus campos foram preservados. Tente novamente.','error');
       else if (error.message === 'RATE_LIMIT') message('O serviço recebeu muitas tentativas. Aguarde um pouco e tente novamente.','error');
-      else message('Não foi possível enviar agora. Seus campos foram preservados. Tente novamente ou use o LinkedIn indicado nesta página.','error');
+      else message('Não foi possível enviar agora. Seus campos foram preservados. Tente novamente ou use o WhatsApp indicado nesta página.','error');
     } finally {
       sending=false;button.disabled=false;button.replaceChildren(...buttonLabel.map(node => node.cloneNode(true)));form.removeAttribute('aria-busy');
     }
