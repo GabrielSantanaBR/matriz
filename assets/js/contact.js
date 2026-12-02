@@ -11,7 +11,16 @@ if (form) {
   const mapped = Object.hasOwn(SERVICE_LABELS,requestedService) ? requestedService : (Object.hasOwn(LEGACY_SERVICES,requestedService) ? LEGACY_SERVICES[requestedService] : undefined);
   if (mapped && !form.elements.service.value) form.elements.service.value = mapped;
   const interest = document.getElementById('contact-interest');
+  const whatsapp = document.getElementById('whatsapp-contact');
   const updateInterest = () => {
+    if (whatsapp) {
+      const link = new URL(whatsapp.href);
+      const service = SERVICE_LABELS[form.elements.service.value];
+      link.searchParams.set('text', service && form.elements.service.value !== 'outro'
+        ? 'Olá, Gabriel! Tenho interesse em ' + service + '.'
+        : 'Olá, Gabriel! Quero conversar sobre o meu negócio com a MATRIZ.');
+      whatsapp.href = link.href;
+    }
     if (interest) interest.textContent = form.elements.service.value ? form.elements.service.selectedOptions[0]?.textContent : 'Vamos descobrir juntos o que você precisa.';
   };
   form.elements.service.addEventListener('change', updateInterest);

@@ -71,7 +71,6 @@
     "example_repo": "coffee_five_site",
     "examples": [
       "coffee_five_site",
-      "projeto-petshop",
       "nossas-delicias-site"
     ],
     "example_caption": "Coffee Five: proposta visual de site para uma cafeteria.",
@@ -119,6 +118,7 @@
     "boundary": "Os exemplos têm estágios diferentes e servem para apresentar possibilidades. O sistema do seu negócio parte de um escopo definido; integrações e aplicativo de celular são combinados à parte quando necessários.",
     "example_repo": "projeto_academia",
     "examples": [
+      "projeto-petshop",
       "projeto_academia",
       "clientflow"
     ],

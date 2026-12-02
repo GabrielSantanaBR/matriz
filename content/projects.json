@@ -160,77 +160,71 @@
     "repo": "nossas-delicias-site",
     "name": "Nossas Delícias",
     "category": "Sistemas",
-    "status": "Em evolução",
+    "status": "Demonstração publicada",
     "featured": true,
     "page": "nossas-delicias.html",
     "service": "web",
-    "headline": "Da vitrine à gestão da confeitaria.",
-    "summary": "Catálogo, pedidos, montagem de bolos e operação interna em uma plataforma Django.",
-    "problem": "Vendas por canais diferentes tornam mais difícil conectar pedidos, produção, estoque, custos e recebimentos.",
-    "solution": "Uma plataforma que integra a experiência pública de compra a uma central privada de gestão, com modelos e regras para pedidos, fichas técnicas, estoque e financeiro.",
+    "headline": "Um catálogo para escolher cada camada.",
+    "summary": "Explore o cardápio, escolha os sabores e monte seu bolo.",
+    "problem": "Antes de encomendar, o cliente precisa conhecer os sabores, os tamanhos e o valor da combinação.",
+    "solution": "A vitrine reúne fotos, opções por porção e um ateliê que recalcula o preço conforme as escolhas.",
     "flow": [
       [
-        "Escolher",
-        "O cliente explora o catálogo e configura seu pedido ou bolo."
+        "Escolha um doce",
+        "Busque por sabor ou filtre por categoria."
       ],
       [
-        "Organizar",
-        "A equipe acompanha pedidos, mensagens e logística na área privada."
+        "Monte seu bolo",
+        "Combine massa, recheio, cobertura e número de fatias."
       ],
       [
-        "Gerir",
-        "Insumos, vendas, custos e relatórios apoiam a rotina operacional."
+        "Confira a seleção",
+        "Ajuste quantidades e baixe a lista com o total ilustrativo."
       ]
     ],
     "features": [
-      "Catálogo e carrinho de pedidos",
-      "Montagem de bolos por etapas",
-      "Contas e acompanhamento de pedidos",
-      "Mensagens ligadas a pedidos e eventos",
-      "Fichas técnicas e precificação",
-      "Gestão de estoque e financeiro"
+      "Busca por sabor e categoria",
+      "Favoritos no navegador",
+      "Ateliê de bolos com preço por combinação",
+      "Seleção com quantidades e download"
     ],
     "stack": [
-      "Python",
-      "Django",
-      "PostgreSQL",
-      "Redis",
-      "Django Channels",
-      "openpyxl"
+      "HTML",
+      "CSS",
+      "JavaScript"
     ],
-    "architecture": "Aplicação Django/ASGI com PostgreSQL, Redis e Channels. A vitrine pública e a central de gestão têm fluxos separados. Integrações de pagamento e armazenamento dependem da configuração do ambiente.",
-    "limits": "Código da plataforma em evolução, com configuração de deploy no Render. Operação em produção, pagamentos e disponibilidade pública não foram presumidos a partir da existência do repositório.",
-    "evolution": "Validar as integrações de pagamento em ambiente controlado, ampliar indicadores de produção e ajustar processos às regras de cada negócio.",
+    "architecture": "Catálogo estático em HTML, CSS e JavaScript publicado no GitHub Pages. Os favoritos e a seleção ficam no navegador.",
+    "limits": "Demonstração pública, com dados ilustrativos e interações no navegador.",
+    "evolution": "O catálogo pode receber novos produtos, tamanhos e combinações de sabores.",
     "diagram": [
-      "Pedido",
-      "Produção",
-      "Gestão"
+      "Cardápio",
+      "Ateliê",
+      "Seleção"
     ],
     "evidence": [
-      "README.md",
-      "store/urls.py",
-      "store/views_management.py",
-      "requirements.txt"
+      "index.html",
+      "catalogo/vitrine.js"
     ],
     "listed": true,
-    "image": "assets/previews/nossas-delicias.png",
-    "image_width": 1898,
-    "image_height": 854,
-    "image_alt": "Página inicial de Nossas Delícias com catálogo e personalização de bolos.",
-    "image_note": "Captura da interface fornecida pelo autor do projeto.",
+    "image": "assets/previews/vitrine-doces.webp",
+    "image_width": 1100,
+    "image_height": 930,
+    "image_alt": "Vitrine da Nossas Delícias com bolo de chocolate, brownies e fotos do cardápio.",
+    "image_note": "Captura da demonstração pública da MATRIZ.",
     "group": "sites",
-    "use": "Catálogo e pedidos para confeitaria",
-    "client_summary": "Uma plataforma que reúne catálogo, pedidos e montagem de bolos para uma confeitaria.",
-    "display_status": "Em evolução",
-    "image_webp": "assets/previews/nossas-delicias.webp",
+    "use": "Catálogo e montagem de bolos",
+    "client_summary": "Explore o cardápio, escolha os sabores e monte seu bolo.",
+    "display_status": "Demonstração interativa",
     "product": "sites",
     "card_title": "Nossas Delícias",
-    "card_summary": "Catálogo, pedidos e montagem de bolos para uma confeitaria.",
-    "card_note": "Em evolução",
+    "card_summary": "Explore o cardápio, escolha os sabores e monte seu bolo.",
+    "card_note": "Demonstração interativa",
     "customer_context": {
-      "audience": "Confeitarias com produtos personalizados e pedidos variados.",
-      "routine": "O cliente conhece os doces e percorre a montagem do seu pedido."
-    }
+      "audience": "Confeitarias e lojas com produtos personalizáveis.",
+      "routine": "O visitante compara opções e guarda a seleção."
+    },
+    "demo": "https://gabrielsantanabr.github.io/nossas-delicias-site/",
+    "demo_label": "Testar o catálogo"
   },
   {
     "repo": "curtailment-intelligence",
@@ -727,36 +721,34 @@
   {
     "repo": "projeto-petshop",
     "name": "Pata & Companhia",
-    "category": "Web",
-    "status": "MVP de interface",
+    "category": "Sistemas",
+    "status": "Demonstração publicada",
     "featured": true,
     "page": "pata-companhia.html",
-    "service": "web",
-    "headline": "Uma jornada digital para cuidar dos pets.",
-    "summary": "Loja, carrinho e agendamento demonstrativos em uma experiência responsiva.",
-    "problem": "Produtos e serviços precisam ser encontrados de forma simples para que o tutor consiga montar sua escolha e entender o agendamento.",
-    "solution": "Um MVP React com marca fictícia, loja filtrável, carrinho lateral, serviços e agendamento em cinco etapas.",
+    "service": "sistemas",
+    "headline": "Clientes, propostas e agenda do pet shop.",
+    "summary": "Abra a ficha de um tutor, aprove uma proposta e marque um horário.",
+    "problem": "Em um atendimento, a equipe precisa saber de qual pet se trata, o serviço combinado e o horário disponível.",
+    "solution": "O painel acompanha a mesma proposta desde a ficha do tutor até a agenda.",
     "flow": [
       [
-        "Explorar",
-        "O tutor pesquisa produtos ou conhece os serviços."
+        "Abra a ficha",
+        "Escolha um tutor e consulte a proposta do pet."
       ],
       [
-        "Selecionar",
-        "Itens entram no carrinho ou no fluxo de agendamento."
+        "Confira a proposta",
+        "Veja o serviço, o valor e o que está incluído antes de aprovar."
       ],
       [
-        "Conferir",
-        "A interface apresenta o resumo e uma confirmação demonstrativa."
+        "Marque o horário",
+        "Escolha a data e consulte o atendimento na agenda."
       ]
     ],
     "features": [
-      "Busca e filtros de produtos",
-      "Carrinho e alteração de quantidades",
-      "Modais de serviços",
-      "Agendamento em cinco etapas",
-      "Área demonstrativa Meu Pet",
-      "Feedbacks e menu mobile"
+      "Fichas de clientes e pets",
+      "Propostas por serviço",
+      "Aprovação demonstrativa",
+      "Seleção de horário e consulta à agenda"
     ],
     "stack": [
       "React",
@@ -764,38 +756,38 @@
       "Vite",
       "Tailwind CSS"
     ],
-    "architecture": "Aplicação de interface com estados locais em React. A jornada demonstra interação e responsividade, sem backend de pedidos ou agenda real.",
-    "limits": "Marca fictícia e dados demonstrativos. A confirmação visual não realiza pedido, pagamento, contato ou reserva em estabelecimento real.",
-    "evolution": "Adicionar autenticação, catálogo persistente, regras de disponibilidade e integrações para concluir pedidos e agendamentos reais.",
+    "architecture": "Interface React com fichas e propostas fictícias. A aprovação e a agenda são simuladas no navegador.",
+    "limits": "Demonstração pública, com dados ilustrativos e interações no navegador.",
+    "evolution": "Uma implantação pode incluir usuários da equipe, calendário compartilhado e regras próprias de disponibilidade.",
     "diagram": [
-      "Produtos",
-      "Serviços",
-      "Agendamento"
+      "Cliente",
+      "Proposta",
+      "Agenda"
     ],
     "evidence": [
-      "README.md",
-      "package.json",
+      "src/Atendimento.tsx",
       "src/App.tsx"
     ],
     "listed": true,
-    "image": "assets/previews/pata-companhia.png",
-    "image_width": 1884,
-    "image_height": 983,
-    "image_alt": "Página inicial de Pata & Companhia com serviços e cuidados para pets.",
-    "image_note": "Captura da interface fornecida pelo autor do projeto.",
-    "group": "sites",
-    "use": "Loja e agendamento para pet shop",
-    "client_summary": "Produtos, carrinho e agendamento em uma demonstração de experiência para pet shops.",
-    "display_status": "Demonstração de interface",
-    "image_webp": "assets/previews/pata-companhia.webp",
-    "product": "sites",
+    "image": "assets/previews/painel-atendimento.webp",
+    "image_width": 1100,
+    "image_height": 491,
+    "image_alt": "Painel de atendimento Pata & Companhia com fichas de tutores e abas de propostas e agenda.",
+    "image_note": "Captura da demonstração pública da MATRIZ.",
+    "group": "sistemas",
+    "use": "Clientes, propostas e agenda",
+    "client_summary": "Abra a ficha de um tutor, aprove uma proposta e marque um horário.",
+    "display_status": "Demonstração interativa",
+    "product": "sistemas",
     "card_title": "Pata & Companhia",
-    "card_summary": "Catálogo, carrinho e agendamento para a rotina de um pet shop.",
-    "card_note": "Demonstração de interface",
+    "card_summary": "Abra a ficha de um tutor, aprove uma proposta e marque um horário.",
+    "card_note": "Demonstração interativa",
     "customer_context": {
-      "audience": "Pet shops que apresentam produtos e serviços pela internet.",
-      "routine": "O tutor explora o catálogo, monta o carrinho e conhece o agendamento."
-    }
+      "audience": "Equipes que atendem clientes com hora marcada.",
+      "routine": "A pessoa que atende acompanha a proposta e a marcação na mesma tela."
+    },
+    "demo": "https://gabrielsantanabr.github.io/projeto-petshop/#atendimento",
+    "demo_label": "Explorar a agenda"
   },
   {
     "repo": "institutional-site-template",
