@@ -92,6 +92,10 @@ def write_page(path,title,description,body,*,noindex=False,contact=False):
 <body class="page-{'home' if path == 'index.html' else path.removesuffix('.html')}" itemscope itemtype="https://schema.org/Organization"><meta itemprop="url" content="{BASE}">{nav(path)}<main id="main-content" tabindex="-1">{body}</main>{footer()}{preview_dialog() if "data-preview" in body else ""}</body></html>'''
     if path=='index.html':
         html=html.replace('</head>',f'<link rel="stylesheet" href="{asset("assets/css/capa.css")}"></head>')
+    if 'class="product-showcase sample-showcase"' in body:
+        html=html.replace('</head>',f'<link rel="stylesheet" href="{asset("assets/css/mostruario.css")}"></head>')
+    if 'class="price-sample"' in body:
+        html=html.replace('</head>',f'<script defer src="{asset("assets/js/precos-demo.js")}"></script></head>')
     if path=='404.html':
         # A Pages 404 is also served for arbitrarily nested URLs.
         import re
@@ -131,7 +135,11 @@ def case_tile(p):
     name=p.get('card_title',p['name'])
     note=e(p.get('card_note',p.get('display_status',p['status'])))
     demo=external(p['demo'],e(p['demo_label'])+' ↗','text-link') if p.get('demo_label') else f'<p>{note}</p>'
-    return f'''<article class="case portfolio-case" data-project-group="{e(p.get('group','gestao'))}"><a class="case-visual" href="{e(p['image'])}" {preview_attrs(p)} target="_blank" rel="noopener noreferrer" aria-label="Ampliar imagem de {e(name)}">{visual(p,sizes='(max-width: 680px) calc(100vw - 48px), 45vw')}<span class="case-image-hint" aria-hidden="true">Ampliar ⤢</span></a><h3>{e(name)}</h3><p class="case-summary">{e(p.get('card_summary',p.get('client_summary',p['summary'])))}</p><div class="case-card-footer">{demo}<a class="text-link" href="{p['page']}">Ver detalhes<span class="visually-hidden"> de {e(name)}</span> <span aria-hidden="true">→</span></a></div></article>'''
+    if p['repo']=='bakery-manager':
+        preview=product_preview(PRODUCT_BY_ID['planilhas'])
+    else:
+        preview=f'''<a class="case-visual" href="{e(p['image'])}" {preview_attrs(p)} target="_blank" rel="noopener noreferrer" aria-label="Ampliar imagem de {e(name)}">{visual(p,sizes='(max-width: 680px) calc(100vw - 48px), 45vw')}<span class="case-image-hint" aria-hidden="true">Ampliar ⤢</span></a>'''
+    return f'''<article class="case portfolio-case" data-project-group="{e(p.get('group','gestao'))}">{preview}<h3>{e(name)}</h3><p class="case-summary">{e(p.get('card_summary',p.get('client_summary',p['summary'])))}</p><div class="case-card-footer">{demo}<a class="text-link" href="{p['page']}">Ver detalhes<span class="visually-hidden"> de {e(name)}</span> <span aria-hidden="true">→</span></a></div></article>'''
 def cta(product=None, example=None):
     href=product_contact(product,example) if product else 'contact.html'
     return f'''<section class="contact-band"><div class="container"><div><h2 id="cta-title">Vamos conversar.</h2><p>Conte o que seu negócio precisa. Você recebe uma proposta antes de contratar.</p></div><div class="band-action">{external(whatsapp_url(product,example),'Conversar pelo WhatsApp','button primary') if whatsapp_url(product,example) else action(href,'Pedir proposta',True)}</div></div></section>'''
@@ -141,12 +149,24 @@ def product_contact(product, example=None):
         product={**product,'name':product['name']+' (exemplo: '+example+')'}
     return 'contact.html?service='+product['service']+'&project='+quote(product['name'])
 
+def pricing_sample():
+    rows=[('Brownie', 480), ('Cookie', 360), ('Fatia de bolo', 600)]
+    def price(cents):
+        return ('R$ %.2f' % (cents/100)).replace('.', ',')
+    table=''.join(f'<tr><th scope="row">{name}</th><td>{price(cost)}</td><td data-cost="{cost}">{price(round(cost/.60))}</td></tr>' for name,cost in rows)
+    return f'''<div class="price-sample"><div class="sheet-head"><strong>Ficha de preços</strong><span>Por unidade</span></div><table><thead><tr><th scope="col">Produto</th><th scope="col">Custo</th><th scope="col">Preço</th></tr></thead><tbody>{table}</tbody></table><div class="sheet-control"><label for="sample-margin">Margem desejada</label><output for="sample-margin">40%</output><input id="sample-margin" type="range" min="10" max="70" step="5" value="40" disabled aria-valuetext="40%"></div></div>'''
+
 def product_preview(product, *, priority=False):
     example=next(p for p in PROJECTS if p['repo']==product['example_repo'])
-    return f'''<figure class="product-showcase"><a class="product-screen" href="{e(example['image'])}" {preview_attrs(example)} target="_blank" rel="noopener noreferrer" aria-label="Ampliar exemplo de {e(product['name'])}"><span class="product-screen-image">{visual(example,sizes='(max-width: 680px) calc(100vw - 48px), (max-width: 960px) 85vw, 43vw',priority=priority)}</span></a><figcaption>{e(product['example_caption'])}</figcaption></figure>'''
+    if product['id']=='planilhas':
+        panel=pricing_sample()
+    else:
+        panel=f'''<a class="product-screen" href="{e(example['image'])}" {preview_attrs(example)} target="_blank" rel="noopener noreferrer" aria-label="Ampliar exemplo de {e(product['name'])}"><span class="product-screen-image">{visual(example,sizes='(max-width: 680px) 90vw, 46vw',priority=priority)}</span></a>'''
+    return f'<figure class="product-showcase sample-showcase">{panel}<figcaption>{e(product["example_caption"])}</figcaption></figure>'
 
 def product_card(product):
-    return f'''<article class="catalog-product" data-product="{product['id']}" id="produto-{product['id']}" aria-labelledby="title-{product['id']}">{product_preview(product)}<div class="catalog-product-copy"><h3 id="title-{product['id']}"><a href="{product['page']}">{e(product['name'])}</a></h3><p class="catalog-summary">{e(product['summary'])}</p><a class="text-link offer-link" href="{product['page']}" aria-label="Ver detalhes de {e(product['name'])}">Ver detalhes</a></div></article>'''
+    label={'financeiro':'Conhecer o financeiro','sites':'Ver opções de site','sistemas':'Ver sistemas para negócios','planilhas':'Explorar as planilhas'}[product['id']]
+    return f'''<article class="catalog-product" data-product="{product['id']}" id="produto-{product['id']}" aria-labelledby="title-{product['id']}"><div class="catalog-product-copy"><h3 id="title-{product['id']}"><a href="{product['page']}">{e(product['name'])}</a></h3><p class="catalog-summary">{e(product['summary'])}</p></div>{product_preview(product)}<a class="text-link offer-link" href="{product['page']}">{label} <span aria-hidden="true">→</span></a></article>'''
 
 def proposal_points():
     points=[('O que você recebe','Funcionalidades, formato de entrega e responsabilidades de cada parte.'),('Quanto custa manter','Valor do projeto e eventuais custos de domínio, hospedagem, licenças e manutenção.'),('Prazo e acompanhamento','Etapas de apresentação, validação e entrega, de acordo com o escopo.'),('Suporte, acessos e dados','Orientação de uso, condições de suporte e como ficam os acessos e os dados na entrega.')]
@@ -250,7 +270,7 @@ def project_pages():
         sources=' · '.join(external(GITHUB+p['repo']+'/blob/'+p.get('branch','main')+'/'+quote(path),e(path)) for path in p['evidence'])
         visible_index=next((i for i,item in enumerate(VISIBLE_CASES) if item['repo']==p['repo']),-1)
         nxt=VISIBLE_CASES[(visible_index+1)%len(VISIBLE_CASES)]
-        screenshot=project_screenshots(p)
+        screenshot=product_preview(product) if p['repo']=='bakery-manager' else project_screenshots(p)
         body=f'''<div class="container"><section class="page-hero"><nav class="breadcrumb" aria-label="Caminho de navegação"><a href="index.html">MATRIZ</a><span>/</span>{product_crumb}<span>/</span><span>{e(p['name'])}</span></nav><p class="eyebrow label">{e(case_label)}</p><h1>{e(p['headline'])}</h1><p>{e(p.get('client_summary',p['summary']))}</p><div class="case-meta"><span class="status-tag">{e(p.get('display_status',p['status']))}</span></div><div class="actions">{action(request_url,request_label,True)}{external(p['demo'],e(p.get('demo_label','Abrir demonstração'))+' <span aria-hidden="true">↗</span>','button secondary') if p.get('demo') else ''}</div></section>
 <div class="case-layout"><aside class="case-index" aria-label="Nesta página"><p class="label">Dentro do projeto</p><a href="#visao">Visão geral</a><a href="#fluxo">Como funciona</a><a href="#recursos">O que foi desenvolvido</a><a href="#arquitetura">Detalhes técnicos</a><a href="#status">Status e evolução</a></aside><div class="case-content"><section class="case-section" id="visao">{screenshot}<div class="two-cols"><div><p class="eyebrow label">O problema</p><h2>O que precisa mudar?</h2><p>{e(p['problem'])}</p></div><div><p class="eyebrow label">A solução</p><h2>O que foi construído.</h2><p>{e(p['solution'])}</p></div></div></section><section class="case-section" id="fluxo"><h2>Como funciona.</h2><ol class="case-flow">{flow}</ol></section><section class="case-section" id="recursos"><h2>O que foi desenvolvido.</h2><ul class="feature-list">{features}</ul></section><section class="case-section" id="arquitetura"><details class="technical-details"><summary>Conheça a tecnologia do projeto<span aria-hidden="true"></span></summary><div class="technical-content"><h2>A engenharia por trás.</h2><p>{e(p['architecture'])}</p><div class="tech-list">{stack}</div>{architecture(p)}<div class="actions">{external(repo_url(p),'Ver código no GitHub <span aria-hidden="true">↗</span>','button secondary')}</div><p class="research-note">Referências do projeto: {sources}.</p></div></details></section><section class="case-section" id="status"><h2>O estágio atual. O próximo passo.</h2><p class="source-note">{e(p['limits'])}</p><h3>Possibilidades de evolução</h3><p>{e(p['evolution'])}</p></section><a class="case-next" href="{nxt['page']}"><div><p class="label">Próximo projeto</p><strong>{e(nxt['name'])}</strong></div><span aria-hidden="true">→</span></a></div></div></div>{cta(product,p["name"])}'''
         write_page(p['page'],p['name']+' — Projetos MATRIZ',p['summary'],body,noindex=not p.get('listed',True))

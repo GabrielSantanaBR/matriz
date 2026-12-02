@@ -388,37 +388,36 @@
   },
   {
     "repo": "finance-manager",
-    "name": "Finance Manager",
+    "name": "Dobra",
     "category": "Sistemas",
-    "status": "Edição pública reduzida",
+    "status": "Demonstração publicada",
     "featured": true,
     "page": "gestao-financeira.html",
     "service": "financeiro",
-    "headline": "Estrutura para o controle financeiro.",
-    "summary": "Modelagem de receitas, despesas, contas e permissões em uma base Django genérica.",
+    "headline": "O caixa da papelaria em um só lugar.",
+    "summary": "Saldo, extrato, vencimentos e aprovações na demonstração de uma papelaria.",
     "problem": "Movimentações, responsabilidades e regras de aprovação precisam de uma base consistente para manter a rastreabilidade financeira.",
-    "solution": "Uma edição pública que preserva modelos de domínio e regras de segurança de um sistema financeiro, com uma interface demonstrativa reduzida.",
+    "solution": "Um caderno de caixa interativo reúne saldo, vencimentos, extrato e lançamentos pendentes de revisão.",
     "flow": [
       [
-        "Estruturar",
-        "Contas, departamentos, receitas e despesas recebem modelos próprios."
+        "Conferir",
+        "Consulte o saldo e os próximos vencimentos."
       ],
       [
-        "Validar",
-        "Regras de perfil, documentos e estados orientam o tratamento dos dados."
+        "Revisar",
+        "Aprove ou recuse os lançamentos pendentes."
       ],
       [
-        "Consultar",
-        "Uma interface genérica demonstra o acesso à base financeira."
+        "Acompanhar",
+        "Filtre o extrato por período ou categoria e exporte as movimentações."
       ]
     ],
     "features": [
-      "Modelos de receitas e despesas",
-      "Contas e movimentações",
-      "Orçamentos por departamento",
-      "Estados de aprovação no domínio",
-      "Papéis e regras de acesso",
-      "Validação de documentos enviados"
+      "Visão do saldo e das movimentações",
+      "Agenda de vencimentos",
+      "Aprovação e recusa de lançamentos",
+      "Extrato por categoria e período",
+      "Exportação em CSV"
     ],
     "stack": [
       "Python",
@@ -428,8 +427,8 @@
       "openpyxl",
       "ReportLab"
     ],
-    "architecture": "Aplicação Django modular com banco relacional. A edição pública contém a camada de domínio, configurações de segurança e telas reduzidas; não equivale à aplicação privada que originou a estrutura.",
-    "limits": "Repositório genérico de portfólio, com interface reduzida. Telas operacionais, fluxos completos de aprovação e relatórios da implementação privada não estão todos disponíveis na edição pública.",
+    "architecture": "A demonstração é uma página estática publicada no GitHub Pages. O repositório também contém a base de gestão em Django.",
+    "limits": "A demonstração usa dados fictícios e mantém as simulações na aba do navegador.",
     "evolution": "Construir os fluxos operacionais completos sobre a base genérica, com centros de custo, relatórios e integrações definidos para cada organização.",
     "diagram": [
       "Lançamento",
@@ -438,31 +437,29 @@
     ],
     "evidence": [
       "README.md",
-      "expenses/models.py",
-      "accounts/models.py",
-      "dashboard/views.py",
-      "requirements.txt"
+      "index.html",
+      "docs/architecture.md"
     ],
     "listed": true,
-    "image": "assets/previews/finance-manager-anon.png",
-    "image_width": 1727,
-    "image_height": 911,
-    "image_alt": "Painel financeiro com organização, usuário e valores substituídos por exemplos.",
-    "image_note": "Interface financeira anonimizada. A edição pública do repositório tem escopo reduzido.",
-    "image_kind": "anonymized",
+    "image": "assets/previews/dobra-caixa.webp",
+    "image_width": 1330,
+    "image_height": 748,
+    "image_alt": "Caderno de caixa Dobra com saldo, entradas, saídas e vencimentos da papelaria.",
+    "image_note": "Captura da demonstração Dobra, com movimentações fictícias.",
     "group": "financeiro",
     "use": "Gestão financeira",
-    "client_summary": "Uma base de gestão para organizar receitas, despesas, contas e permissões de acesso.",
-    "display_status": "Edição de portfólio",
-    "image_webp": "assets/previews/finance-manager-anon.webp",
+    "client_summary": "Confira o saldo da papelaria, revise um lançamento e acompanhe os próximos pagamentos.",
+    "display_status": "Demonstração interativa",
     "product": "financeiro",
-    "card_title": "Gestão financeira",
-    "card_summary": "Receitas, despesas e contas em uma visão organizada do financeiro.",
-    "card_note": "Interface anonimizada",
+    "card_title": "Dobra · Controle financeiro",
+    "card_summary": "Caixa, vencimentos e aprovações de uma papelaria fictícia.",
+    "card_note": "Demonstração interativa",
     "customer_context": {
       "audience": "Negócios com receitas, despesas e mais de uma pessoa no controle.",
       "routine": "Registrar entradas e saídas e consultar o caixa por período."
-    }
+    },
+    "demo": "https://gabrielsantanabr.github.io/finance-manager/",
+    "demo_label": "Explorar o caixa"
   },
   {
     "repo": "bakery-manager",

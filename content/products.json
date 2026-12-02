@@ -25,7 +25,7 @@
     "examples": [
       "finance-manager"
     ],
-    "example_caption": "Exemplo de interface financeira com dados anonimizados.",
+    "example_caption": "Dobra · Caderno de caixa",
     "format": "Sistema configurado conforme o escopo",
     "question": "O que você precisa controlar no financeiro e quantas pessoas vão usar?",
     "purpose": "Organizar o dinheiro",
@@ -73,7 +73,7 @@
       "coffee_five_site",
       "nossas-delicias-site"
     ],
-    "example_caption": "Coffee Five: proposta visual de site para uma cafeteria.",
+    "example_caption": "Coffee Five · Cardápio digital",
     "format": "Site criado para a sua marca",
     "question": "O que você vende ou faz e o que o visitante precisa conseguir fazer no site?",
     "purpose": "Apresentar a sua marca",
@@ -116,13 +116,13 @@
       "As integrações e a forma de acompanhamento depois da entrega"
     ],
     "boundary": "Os exemplos têm estágios diferentes e servem para apresentar possibilidades. O sistema do seu negócio parte de um escopo definido; integrações e aplicativo de celular são combinados à parte quando necessários.",
-    "example_repo": "projeto_academia",
+    "example_repo": "projeto-petshop",
     "examples": [
       "projeto-petshop",
       "projeto_academia",
       "clientflow"
     ],
-    "example_caption": "Movimento: prévia ilustrativa de gestão de treinos e acompanhamento do aluno.",
+    "example_caption": "Pata & Companhia · Atendimento",
     "format": "Sistema adaptado à sua operação",
     "question": "Qual é o seu segmento, como funciona o atendimento e o que hoje dá mais trabalho?",
     "purpose": "Organizar a operação",
@@ -170,7 +170,7 @@
       "bakery-manager",
       "csv-sales-analyzer"
     ],
-    "example_caption": "Prévia ilustrativa de precificação, margens e comparação entre custo e venda.",
+    "example_caption": "Precificação · Exemplo interativo",
     "format": "Planilha preparada para o seu uso",
     "question": "O que você quer controlar e usa Excel ou Google Planilhas?",
     "purpose": "Simplificar o controle",
