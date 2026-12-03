@@ -17,13 +17,18 @@ function update() {
     controls[i].setAttribute("aria-valuetext", value);
   });
   for (const [id, value] of Object.entries({clicks, leads, sales})) byId(id).textContent = value.toLocaleString("pt-BR");
+  const proposal = new URL("../../../contact.html", document.baseURI);
+  proposal.searchParams.set("service", "trafego");
+  proposal.searchParams.set("project", "Tráfego pago para " + byId("sector").value.toLocaleLowerCase("pt-BR"));
+  proposal.searchParams.set("plan", currency.format(budget) + " por mês em mídia");
+  byId("scenario-proposal").href = proposal.href;
   byId("insight").textContent = leads ? "Neste cenário, cada contato custa " + currency.format(budget / leads) + " em mídia." : "Com essas hipóteses, o investimento ainda não gera um contato inteiro.";
 }
 function updateAd() {
   ["query", "headline", "ad"].forEach((id,i) => byId(id).textContent = examples[byId("sector").selectedIndex][i]);
 }
 controls.forEach(input => input.addEventListener("input", update));
-byId("sector").addEventListener("change", updateAd);
+byId("sector").addEventListener("change", () => { updateAd(); update(); });
 byId("reset").addEventListener("click", () => {
   controls.forEach(input => input.value = input.defaultValue);
   byId("sector").selectedIndex = 0;

@@ -7,3 +7,15 @@
 .catalog-feature figcaption span {color:var(--muted)}
 @media(max-width:680px){.page-home .hero-layout{grid-template-columns:minmax(0,1fr);gap:24px}.catalog-feature img{aspect-ratio:1.78;object-fit:cover;object-position:top}}
 @media(prefers-reduced-motion:reduce){.catalog-feature img{transition:none}.catalog-feature a:hover img{transform:none}}
+
+.home-close-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: clamp(36px, 8vw, 120px);
+}
+.home-close-layout #sobre { max-width: 44ch; }
+.home-close-layout #duvidas h2 { font-size: clamp(1.5rem, 2.5vw, 2.3rem); margin-bottom: 10px; }
+.home-close-layout .home-owner { margin: 24px 0 6px; color: var(--white); font-weight: 600; }
+.home-close-layout .actions, .home-close-layout .faq-list + a { margin-top: 18px; }
+@media (max-width: 760px) { .home-close-layout { grid-template-columns: 1fr; } }

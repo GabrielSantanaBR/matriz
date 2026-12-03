@@ -68,9 +68,6 @@ def project_context(project):
     if not context: return ''
     return f'<dl class="example-context"><div><dt>Para quem</dt><dd>{e(context["audience"])}</dd></div><div><dt>Na rotina</dt><dd>{e(context["routine"])}</dd></div></dl>'
 
-def team_section():
-    return f'''<div class="studio-contact" id="sobre"><div><p class="label">Quem conversa com você</p><h3>{e(STUDIO['name'])}</h3><p>{e(STUDIO['role'])}</p></div>{external(LINKEDIN,'Conhecer o perfil profissional','text-link')}</div>'''
-
 def nav(active):
     links=[('index.html#produtos','Serviços'),(TRAFFIC['page'],TRAFFIC['name']),('repertoire.html','Demonstrações'),('prices.html','Como contratar')]
     navlinks=''.join(f'<a href="{url}"'+(' aria-current="page"' if active==url else '')+f'>{label}</a>' for url,label in links)
@@ -96,6 +93,8 @@ def write_page(path,title,description,body,*,noindex=False,contact=False):
         html=html.replace('</head>',f'<link rel="stylesheet" href="{asset("assets/css/mostruario.css")}"></head>')
     if 'class="price-sample"' in body:
         html=html.replace('</head>',f'<script defer src="{asset("assets/js/precos-demo.js")}"></script></head>')
+    if path=='repertoire.html':
+        html=html.replace('</head>',f'<link rel="stylesheet" href="{asset("assets/css/catalogo.css")}"><script defer src="{asset("assets/js/catalogo.js")}"></script></head>')
     if path in ('contact.html', 'prices.html', 'thanks.html'):
         html=html.replace('</head>', f'<link rel="stylesheet" href="{asset("assets/css/proposta.css")}"></head>')
     if path=='404.html':
@@ -133,15 +132,36 @@ def project_screenshots(p):
     if not p.get('image'): return ''
     images=[p]+p.get('gallery',[])
     return ''.join(f'''<figure class="case-screenshot"><a href="{e(item['image'])}" {preview_attrs({**item,'name':p['name']})} target="_blank" rel="noopener noreferrer" aria-label="Ampliar imagem de {e(p['name'])}">{responsive_image(item,sizes='(max-width: 960px) 90vw, (max-width: 1440px) calc(100vw - 420px), 1000px',priority=i==0)}</a><figcaption>{e(item.get('image_note','Captura real da interface do repositório.'))} <a class="expand-image" {preview_attrs({**item,'name':p['name']})} href="{e(item['image'])}" target="_blank" rel="noopener noreferrer">Ampliar imagem <span aria-hidden="true">↗</span><span class="visually-hidden"> de {e(p['name'])}</span></a></figcaption></figure>''' for i,item in enumerate(images))
-def case_tile(p):
-    name=p.get('card_title',p['name'])
-    note=e(p.get('card_note',p.get('display_status',p['status'])))
-    demo=external(p['demo'],e(p['demo_label'])+' ↗','text-link') if p.get('demo_label') else f'<p>{note}</p>'
-    if p['repo']=='bakery-manager':
-        preview=product_preview(PRODUCT_BY_ID['planilhas'])
+def case_tile(project):
+    repo=project['repo']
+    is_sheet=repo=='bakery-manager'
+    group=project['product']
+    name='Ficha de preços' if is_sheet else project.get('card_title',project['name'])
+    description=project.get('card_summary',project['summary'])
+    url=project.get('demo')
+    if is_sheet:
+        preview=product_preview(PRODUCT_BY_ID[group])
+        demo=action(project['page']+'#ficha-de-precos','Testar os preços')
     else:
-        preview=f'''<a class="case-visual" href="{e(p['image'])}" {preview_attrs(p)} target="_blank" rel="noopener noreferrer" aria-label="Ampliar imagem de {e(name)}">{visual(p,sizes='(max-width: 680px) calc(100vw - 48px), 45vw')}<span class="case-image-hint" aria-hidden="true">Ampliar ⤢</span></a>'''
-    return f'''<article class="case portfolio-case" data-project-group="{e(p.get('group','gestao'))}">{preview}<h3>{e(name)}</h3><p class="case-summary">{e(p.get('card_summary',p.get('client_summary',p['summary'])))}</p><div class="case-card-footer">{demo}<a class="text-link" href="{p['page']}">Ver detalhes<span class="visually-hidden"> de {e(name)}</span> <span aria-hidden="true">→</span></a></div></article>'''
+        image=visual(project,sizes='(max-width: 680px) 92vw, (max-width: 1080px) 45vw, 30vw')
+        preview=f'<a class="catalogue-image" href="{e(project["image"])}" {preview_attrs(project)} target="_blank" rel="noopener noreferrer" aria-label="Ampliar imagem de {e(name)}">{image}</a>'
+        demo=external(url,e(project['demo_label']),'button secondary') if url else ''
+    kind=PRODUCT_BY_ID[group]['short_name']
+    if not demo:
+        kind+=' · Prévia visual'
+    terms=' '.join([name,description,project['use'],project['image_alt'],project.get('client_summary',''),project.get('customer_context',{}).get('audience',''),repo.replace('-', ' '),kind])
+    return f'''<article class="catalogue-item" data-group="{e(group)}" data-live="{int(bool(demo))}" data-terms="{e(terms)}">
+      {preview}<div class="catalogue-copy"><p class="catalogue-kind">{e(kind)}</p><h2>{e(name)}</h2><p>{e(description)}</p></div>
+      <div class="catalogue-actions">{demo}<a class="text-link" href="{e(project['page'])}">Ver projeto<span class="visually-hidden"> · {e(name)}</span></a></div>
+    </article>'''
+
+def campaign_tile():
+    return '''<article class="catalogue-item" data-group="trafego" data-live="1" data-terms="Da busca ao contato simulador campanha anúncio Google Ads tráfego pago marketing investimento verba cliques contatos vendas">
+      <a class="campaign-sample" href="assets/demos/trafego/" aria-label="Abrir o simulador de campanha"><span>Simulação de campanha</span><dl><div><dt>Cliques</dt><dd>400</dd></div><div><dt>Contatos</dt><dd>40</dd></div><div><dt>Vendas</dt><dd>10</dd></div></dl></a>
+      <div class="catalogue-copy"><p class="catalogue-kind">Tráfego pago</p><h2>Da busca ao contato</h2><p>Altere o orçamento e acompanhe a estimativa de cliques, contatos e vendas.</p></div>
+      <div class="catalogue-actions"><a class="button secondary" href="assets/demos/trafego/">Simular campanha</a><a class="text-link" href="trafego-pago.html">Sobre o serviço</a></div>
+    </article>'''
+
 def cta(product=None, example=None):
     href=product_contact(product,example) if product else 'contact.html'
     return f'''<section class="contact-band"><div class="container"><div><h2 id="cta-title">Vamos falar do seu projeto?</h2><p>Conte o que precisa. A proposta detalha a entrega, o prazo e o investimento.</p></div><div class="band-action">{action(href,'Pedir proposta',True)}</div></div></section>'''
@@ -190,31 +210,29 @@ def repertoire_rows():
     rows=''.join(f'<a class="repo-row" href="{repo_url(p)}" target="_blank" rel="noopener noreferrer" data-category="{p["product"]}" data-repo="{e(p["repo"])}"><h3>{e(p["name"])}</h3><p>{e(p["summary"])}</p><span class="repo-kind">{e(p["status"])}</span><span aria-hidden="true">↗</span></a>' for p in PROJECTS)
     return f'<div class="filter-bar"><div class="filters" role="group" aria-label="Filtrar referências por produto"><button class="filter-button" type="button" data-filter="Todos" aria-pressed="true">Todos</button>{filters}</div><p class="result-count" id="repo-count" aria-live="polite" role="status">{len(PROJECTS)} repositórios</p></div><div class="repertoire">{rows}</div>'
 
-def demo_directory():
-    demos=[
-        ('finance-manager','Dobra','Confira o saldo, as contas e os lançamentos do caixa.'),
-        ('projeto-petshop','Pata & Companhia','Abra a ficha de um cliente e acompanhe propostas e horários.'),
-        ('nossas-delicias-site','Nossas Delícias','Escolha os sabores e monte um bolo no catálogo.'),
-        ('coffee_five_site','Coffee Five','Explore a proposta de cardápio para a cafeteria.'),
-    ]
-    links=[]
-    for repo,name,task in demos:
-        project=next(p for p in PROJECTS if p['repo']==repo)
-        links.append(external(project['demo'],f'<strong>{e(name)}</strong> <span>{e(task)}</span>','demo-entry'))
-    for url,name,task in [
-        ('assets/demos/trafego/', 'Simulador de tráfego pago', 'Ajuste a verba e veja como mudam os cliques e os contatos.'),
-        ('precificacao-vendas.html#ficha-de-precos', 'Ficha de preços', 'Mude a margem e compare os preços de três produtos.'),
-    ]:
-        links.append(f'<a class="demo-entry" href="{url}"><strong>{name}</strong> <span>{task}</span></a>')
-    return '<ul class="demo-directory">'+''.join(f'<li>{link}</li>' for link in links)+'</ul>'
-
 def portfolio_page():
-    order=[repo for product in CATALOG for repo in product['examples']]
-    cases=[next(p for p in PROJECTS if p['repo']==repo) for repo in order]
-    groups=[('Todos','Todos os exemplos')]+[(p['id'],p['name']) for p in CATALOG]
-    filters=''.join(f'<button class="filter-button" type="button" data-project-filter="{key}" aria-controls="portfolio-projects" aria-pressed="{str(key=="Todos").lower()}">{e(label)}</button>' for key,label in groups)
-    body=f'''<div class="container"><section class="demo-intro" aria-labelledby="demo-title"><nav class="breadcrumb" aria-label="Caminho de navegação"><a href="index.html">MATRIZ</a><span>/</span><span>Demonstrações</span></nav><h1 id="demo-title">Escolha o que quer <span class="accent">testar.</span></h1><p>Abra um projeto e experimente com dados de exemplo.</p>{demo_directory()}</section><section class="case-section" id="projetos"><h2 class="demo-portfolio-title">Projetos por serviço</h2><div class="filter-bar"><div class="filters" role="group" aria-label="Filtrar exemplos por produto">{filters}</div><p class="result-count" id="project-count" role="status" aria-live="polite">{len(cases)} exemplos</p></div><div class="project-list portfolio-projects" id="portfolio-projects">{''.join(case_tile(p) for p in cases)}</div><p class="scope-note">Os exemplos incluem interfaces, propostas visuais e demonstrações. Consulte os detalhes para conhecer o estágio de cada projeto.</p><details class="technical-details portfolio-technical" id="repertorio"><summary>Informações técnicas<span aria-hidden="true"></span></summary><div class="technical-content">{repertoire_rows()}</div></details></section></div>{cta()}'''
-    write_page('repertoire.html','Demonstrações para testar — MATRIZ','Veja exemplos de sistema financeiro, sites, sistemas para negócios e planilhas de controle da MATRIZ.',body)
+    by_repo={p['repo']:p for p in PROJECTS}
+    featured=['finance-manager','projeto-petshop','nossas-delicias-site','coffee_five_site','bakery-manager']
+    cards=[case_tile(by_repo[repo]) for repo in featured]+[campaign_tile()]
+    cards.extend(case_tile(p) for p in PROJECTS if p['repo'] not in featured)
+    groups=[(p['id'],p['short_name']) for p in CATALOG]+[('trafego',TRAFFIC['name'])]
+    options=''.join(f'<option value="{key}">{e(name)}</option>' for key,name in groups)
+    body=f'''<div class="container catalogue-page">
+      <header class="catalogue-intro"><nav class="breadcrumb" aria-label="Caminho de navegação"><a href="index.html">MATRIZ</a><span>/</span><span>Demonstrações</span></nav>
+        <h1>Projetos para <span class="accent">experimentar.</span></h1><p>Escolha um projeto e teste com dados de exemplo.</p></header>
+      <section id="projetos" aria-label="Catálogo de projetos">
+        <div id="catalogue-controls" class="catalogue-controls" hidden>
+          <label>Buscar projeto<input type="search" id="catalogue-search" maxlength="100" placeholder="Ex.: agenda, caixa ou cardápio" aria-controls="portfolio-projects"></label>
+          <label>Serviço<select id="catalogue-group" aria-controls="portfolio-projects"><option value="">Todos os serviços</option>{options}</select></label>
+          <label class="catalogue-check"><input type="checkbox" id="catalogue-live" checked aria-controls="portfolio-projects">Só com teste online</label>
+        </div>
+        <p id="project-count" class="catalogue-count" role="status" aria-live="polite">{len(cards)} projetos</p>
+        <div class="catalogue-grid" id="portfolio-projects">{''.join(cards)}</div>
+        <div class="catalogue-empty" id="catalogue-empty" hidden><h2>Nenhum projeto encontrado.</h2><p>Tente outra palavra ou veja o catálogo completo.</p><button type="button" class="button secondary" id="catalogue-clear">Mostrar todos os projetos</button></div>
+      </section>
+      <details class="technical-details portfolio-technical" id="repertorio"><summary>Informações técnicas<span aria-hidden="true"></span></summary><div class="technical-content">{repertoire_rows()}</div></details>
+    </div>{cta()}'''
+    write_page('repertoire.html','Demonstrações para testar — MATRIZ','Encontre e teste exemplos de caixa, agenda, catálogo, precificação e campanhas do Google Ads.',body)
 
 def traffic_request(label='Pedir proposta de tráfego pago', *, primary=True):
     return f'<a class="button {"primary" if primary else "secondary"}" href="{product_contact(TRAFFIC)}">{e(label)}</a>'
@@ -248,13 +266,13 @@ def traffic_page():
 def home():
     catalog=next(p for p in PROJECTS if p['repo']=='nossas-delicias-site')
     cover=responsive_image(catalog,priority=True)
-    process=[('Conversa','Entendemos sua necessidade e o que tem prioridade.'),('Proposta','Você conhece a entrega, o prazo e o investimento.'),('Entrega','Você acompanha as etapas e recebe orientação para usar.')]
-    steps=''.join(f'<article class="process-step"><h3>{name}</h3><p>{description}</p></article>' for name,description in process)
     body=f'''<section class="hero container" id="inicio"><div class="hero-layout"><div class="hero-copy"><p class="eyebrow label">Tecnologia para pequenos negócios</p><h1>Sites e sistemas<br><span class="last-word">para o seu negócio.</span></h1><p class="hero-description">Sua marca na internet e sua operação mais organizada, com soluções feitas para a sua rotina.</p><div class="actions">{action('repertoire.html','Testar as demonstrações',True)}<a class="text-link" href="contact.html">Pedir proposta</a></div></div><figure class="catalog-feature"><a href="{e(catalog['demo'])}" target="_blank" rel="noopener noreferrer" aria-label="Abrir o catálogo Nossas Delícias em nova aba">{cover}</a><figcaption><strong>Nossas Delícias</strong><span>{e(catalog['client_summary'])}</span></figcaption></figure></div></section>
 <section class="section catalog-section" id="produtos"><span id="solucoes"></span><span id="servicos"></span><span id="desafios"></span><span id="projetos"></span><span id="cases"></span><span id="financeiro"></span><span id="repositorios"></span><span id="repertorio"></span><div class="container"><div class="section-top"><h2 id="proof-title">O que podemos<br><span class="accent">fazer por você.</span></h2><a class="text-link" href="repertoire.html">Ver todas as demonstrações</a></div><div class="four-products">{''.join(product_card(product) for product in CATALOG)}</div></div></section>
 {traffic_highlight()}
-<section class="section clean-process" id="contratacao"><span id="processo"></span><div class="container"><div class="section-top"><h2>Do primeiro contato<br><span class="accent">à entrega.</span></h2><a class="text-link" href="prices.html">Como contratar</a></div><div class="process-grid">{steps}</div>{team_section()}</div></section>
-<section class="section faq-section" id="duvidas"><div class="container faq-layout"><div><h2>Dúvidas<br><span class="accent">frequentes.</span></h2></div>{faq()}</div></section>{cta()}'''
+<section class="section home-close" id="contratacao"><span id="processo"></span><div class="container home-close-layout">
+<div id="sobre"><h2 id="cta-title">Quem vai cuidar<br><span class="accent">do seu projeto?</span></h2><p class="home-owner">{e(STUDIO['name'])}</p><p>Eu cuido do atendimento da MATRIZ. Você me conta o que precisa e recebe uma proposta com entrega, prazo e investimento.</p><div class="actions">{action('contact.html','Pedir proposta',True)}{external(LINKEDIN,'Perfil profissional','text-link')}</div></div>
+<div id="duvidas"><h2>Dúvidas frequentes</h2>{faq()}<a class="text-link" href="prices.html">Ver as etapas da contratação</a></div>
+</div></section>'''
     write_page('index.html','MATRIZ — Sites, sistemas e tráfego pago',DESCRIPTION,body)
 
 def product_pages():
@@ -269,7 +287,7 @@ def product_pages():
 <section class="page-hero product-page-hero"><nav class="breadcrumb" aria-label="Caminho de navegação"><a href="index.html">MATRIZ</a><span>/</span><a href="index.html#produtos">Produtos</a><span>/</span><span>{e(product['name'])}</span></nav><div class="product-hero-layout"><div class="product-hero-copy"><h1>{e(product['name'])}</h1><p class="product-promise">{e(product['headline'])}</p><p class="product-lead">{e(product['summary'])}</p><div class="actions">{action(product_contact(product),'Pedir proposta',True)}<a class="text-link" href="#exemplos">Ver exemplos <span aria-hidden="true">↓</span></a></div></div>{product_preview(product,priority=True)}</div></section>
 <section class="case-section product-overview"><div class="product-fit-copy"><h2>Para quem<br><span class="accent">é a solução.</span></h2><p>{e(product['fit'])}</p>{alternative}</div><div><ul class="product-benefits">{benefits}</ul></div></section>
 
-<section class="case-section product-examples-section" id="exemplos"><div class="section-top"><h2>Conheça os<br><span class="accent">exemplos.</span></h2></div><div class="product-examples{' single-example' if len(product['examples'])==1 else ''}">{examples}</div>{related}</section>
+<section class="case-section product-examples-section" id="exemplos"><div class="section-top"><h2>Projetos de<br><span class="accent">{e(product['short_name'].lower())}.</span></h2><a class="text-link" href="repertoire.html?servico={e(product['id'])}&amp;acervo=1">Explorar no catálogo</a></div><div class="product-examples{' single-example' if len(product['examples'])==1 else ''}">{examples}</div>{related}</section>
 <section class="case-section product-scope"><div><h2>Antes de começar.</h2><p class="product-boundary-copy">{e(product['boundary'])}</p></div><details class="technical-details product-contract"><summary>O que definimos na proposta<span aria-hidden="true"></span></summary><ol class="scope-list">{scope}</ol><a class="text-link" href="prices.html">Como funciona a contratação</a></details></section>
 </div></div>{cta(product)}'''
         write_page(product['page'],product['name']+' — Produtos MATRIZ',product['summary'],body)
@@ -294,7 +312,17 @@ def project_pages():
         visible_index=next((i for i,item in enumerate(VISIBLE_CASES) if item['repo']==p['repo']),-1)
         nxt=VISIBLE_CASES[(visible_index+1)%len(VISIBLE_CASES)]
         screenshot=product_preview(product) if p['repo']=='bakery-manager' else project_screenshots(p)
-        body=f'''<div class="container"><section class="page-hero"><nav class="breadcrumb" aria-label="Caminho de navegação"><a href="index.html">MATRIZ</a><span>/</span>{product_crumb}<span>/</span><span>{e(p['name'])}</span></nav><p class="eyebrow label">{e(case_label)}</p><h1>{e(p['headline'])}</h1><p>{e(p.get('client_summary',p['summary']))}</p><div class="case-meta"><span class="status-tag">{e(p.get('display_status',p['status']))}</span></div><div class="actions">{action(request_url,request_label,True)}{external(p['demo'],e(p.get('demo_label','Abrir demonstração'))+' <span aria-hidden="true">↗</span>','button secondary') if p.get('demo') else ''}</div></section>
+        title=p['name'] if p.get('listed', True) else p['headline']
+        if p['repo']=='bakery-manager':
+            title='Ficha de preços'
+        demo_link=''
+        if p.get('demo'):
+            demo_link=external(p['demo'],e(p['demo_label']),'button primary')
+        elif p['repo']=='bakery-manager':
+            demo_link=action('#ficha-de-precos','Testar a precificação',True)
+        if product and p.get('listed',True):
+            product_crumb=f'<a href="repertoire.html?servico={e(product["id"])}&amp;acervo=1">Demonstrações</a>'
+        body=f'''<div class="container"><section class="page-hero"><nav class="breadcrumb" aria-label="Caminho de navegação"><a href="index.html">MATRIZ</a><span>/</span>{product_crumb}<span>/</span><span>{e(p['name'])}</span></nav><p class="eyebrow label">{e(case_label)}</p><h1>{e(title)}</h1><p>{e(p.get('client_summary',p['summary']))}</p><div class="case-meta"><span class="status-tag">{e(p.get('display_status',p['status']))}</span></div><div class="actions">{demo_link}{action(request_url,request_label,not demo_link)}</div></section>
 <div class="case-layout"><aside class="case-index" aria-label="Nesta página"><p class="label">Dentro do projeto</p><a href="#visao">Visão geral</a><a href="#fluxo">Como funciona</a><a href="#recursos">O que foi desenvolvido</a><a href="#arquitetura">Detalhes técnicos</a><a href="#status">Status e evolução</a></aside><div class="case-content"><section class="case-section" id="visao">{screenshot}<div class="two-cols"><div><p class="eyebrow label">O problema</p><h2>O que precisa mudar?</h2><p>{e(p['problem'])}</p></div><div><p class="eyebrow label">A solução</p><h2>O que foi construído.</h2><p>{e(p['solution'])}</p></div></div></section><section class="case-section" id="fluxo"><h2>Como funciona.</h2><ol class="case-flow">{flow}</ol></section><section class="case-section" id="recursos"><h2>O que foi desenvolvido.</h2><ul class="feature-list">{features}</ul></section><section class="case-section" id="arquitetura"><details class="technical-details"><summary>Conheça a tecnologia do projeto<span aria-hidden="true"></span></summary><div class="technical-content"><h2>A engenharia por trás.</h2><p>{e(p['architecture'])}</p><div class="tech-list">{stack}</div>{architecture(p)}<div class="actions">{external(repo_url(p),'Ver código no GitHub <span aria-hidden="true">↗</span>','button secondary')}</div><p class="research-note">Referências do projeto: {sources}.</p></div></details></section><section class="case-section" id="status"><h2>O estágio atual. O próximo passo.</h2><p class="source-note">{e(p['limits'])}</p><h3>Possibilidades de evolução</h3><p>{e(p['evolution'])}</p></section><a class="case-next" href="{nxt['page']}"><div><p class="label">Próximo projeto</p><strong>{e(nxt['name'])}</strong></div><span aria-hidden="true">→</span></a></div></div></div>{cta(product,p["name"])}'''
         write_page(p['page'],p['name']+' — Projetos MATRIZ',p['summary'],body,noindex=not p.get('listed',True))
 
