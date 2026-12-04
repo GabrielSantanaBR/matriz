@@ -15,7 +15,7 @@ function catalogue(query = '') {
     ['sistemas', '0', 'ClientFlow agenda de pedidos'],
     ['trafego', '1', 'Simulador de tráfego pago'],
   ].map(([group, live, terms]) => ({dataset:{group, live, terms}}));
-  for (const key of ['controls', 'search', 'group', 'live', 'clear', 'empty']) {
+  for (const key of ['controls', 'search', 'group', 'live', 'clear', 'empty', 'include', 'empty-title', 'empty-hint']) {
     fields.set('catalogue-' + key, {
       value:'', maxLength:100, addEventListener(type, fn) {this[type] = fn;},
       focus() {this.focused = true;},
@@ -64,4 +64,17 @@ test('portfolio opens shared filters, handles invalid services and restores the 
   c.location.search = '?servico=trafego';
   c.listeners.get('popstate')();
   assert.deepEqual(c.visible(), ['Simulador de tráfego pago']);
+});
+
+test('includes matching visual previews without dropping the search or service', () => {
+  const c = catalogue('?servico=sistemas&q=ClientFlow');
+  assert.equal(c.count(), '0 projetos');
+  assert.equal(c.field('include').hidden, false);
+  assert.equal(c.field('include').textContent, 'Ver 1 prévia');
+  c.field('include').click();
+  assert.deepEqual(c.visible(), ['ClientFlow agenda de pedidos']);
+  assert.equal(c.location.searchParams.get('q'), 'ClientFlow');
+  assert.equal(c.location.searchParams.get('servico'), 'sistemas');
+  assert.equal(c.location.searchParams.get('acervo'), '1');
+  assert.equal(c.field('include').hidden, true);
 });

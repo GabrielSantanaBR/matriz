@@ -7,6 +7,9 @@ const liveOnly = document.getElementById('catalogue-live');
 const empty = document.getElementById('catalogue-empty');
 const count = document.getElementById('project-count');
 const clear = document.getElementById('catalogue-clear');
+const include = document.getElementById('catalogue-include');
+const emptyTitle = document.getElementById('catalogue-empty-title');
+const emptyHint = document.getElementById('catalogue-empty-hint');
 const normalize = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const cards = Array.from(document.querySelectorAll('.catalogue-item'), element => ({
   element,
@@ -18,15 +21,22 @@ const cards = Array.from(document.querySelectorAll('.catalogue-item'), element =
 function showMatches() {
   const words = normalize(search.value).trim().split(/\s+/).filter(Boolean);
   let visible = 0;
+  let previews = 0;
   for (const card of cards) {
-    const matches = (!service.value || card.group === service.value)
-      && (!liveOnly.checked || card.live)
+    const relevant = (!service.value || card.group === service.value)
       && words.every(word => card.terms.includes(word));
+    if (relevant && !card.live) previews++;
+    const matches = relevant && (!liveOnly.checked || card.live);
     card.element.hidden = !matches;
     if (matches) visible++;
   }
   count.textContent = visible === 1 ? '1 projeto' : visible + ' projetos';
   empty.hidden = visible > 0;
+  const canInclude = visible === 0 && liveOnly.checked && previews > 0;
+  include.hidden = !canInclude;
+  emptyTitle.textContent = canInclude ? 'Há prévias visuais para essa busca.' : 'Nenhum projeto encontrado.';
+  emptyHint.textContent = canInclude ? 'Os exemplos encontrados têm telas para explorar.' : 'Tente outra palavra ou veja o catálogo completo.';
+  include.textContent = previews === 1 ? 'Ver 1 prévia' : 'Ver ' + previews + ' prévias';
 }
 
 function readFilters() {
@@ -51,6 +61,11 @@ function changeFilters() {
 search.addEventListener('input', changeFilters);
 service.addEventListener('change', changeFilters);
 liveOnly.addEventListener('change', changeFilters);
+include.addEventListener('click', () => {
+  liveOnly.checked = false;
+  changeFilters();
+  search.focus();
+});
 clear.addEventListener('click', () => {
   search.value = '';
   service.value = '';

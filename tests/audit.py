@@ -172,9 +172,17 @@ for item in derived['assets']:
     data=(PUBLIC/item['file']).read_bytes()
     require(hashlib.sha256(data).hexdigest()==item['sha256'], f'Altered responsive asset: {item["file"]}')
     require(item['bytes']==len(data), f'Asset size mismatch: {item["file"]}')
+guided_pages = {p['page']: p for p in projects if p.get('guided_demo')}
 for page in pages.values():
-    require(page.matching('meta',property='og:image',content=BASE+'assets/brand/matriz-share.png'), 'Sharing image must use the brand artwork')
-    require(page.matching('meta',property='og:image:width',content='1200') and page.matching('meta',property='og:image:height',content='630'), 'Share artwork dimensions')
+    demo = guided_pages.get(page.path.name)
+    share_image = demo['share_image'] if demo else 'assets/brand/matriz-share.png'
+    width, height = (demo['image_width'], demo['image_height']) if demo else (1200, 630)
+    require((PUBLIC/share_image).is_file(), f'{page.path.name}: missing share image')
+    require(page.matching('meta',property='og:image',content=BASE+share_image) and page.matching('meta',name='twitter:image',content=BASE+share_image), f'{page.path.name}: wrong sharing image')
+    require(page.matching('meta',property='og:image:width',content=str(width)) and page.matching('meta',property='og:image:height',content=str(height)), f'{page.path.name}: wrong share dimensions')
+    if demo:
+        require(page.matching('a',href=demo['demo']) and page.matching('button',id='copy-project'), f'{page.path.name}: missing demo actions')
+        require({'visao','fluxo','recursos','arquitetura','status'} <= page.ids, f'{page.path.name}: missing project anchors')
     if any('data-preview' in a for t,a in page.nodes):
         require(page.matching('dialog',id='preview-dialog'), f'{page.path.name}: missing native image viewer')
         require(page.matching('button',id='preview-close'), f'{page.path.name}: viewer needs a close button')

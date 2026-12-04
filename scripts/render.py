@@ -78,14 +78,20 @@ def nav(active):
 def footer():
     products=''.join(f'<a href="{p["page"]}">{e(p["name"])}</a>' for p in CATALOG)+f'<a href="{TRAFFIC["page"]}">Tráfego pago</a>'
     return f'<footer class="site-footer"><div class="container"><div class="footer-top"><div class="footer-brand">{brand()}<p>Sites, sistemas, planilhas e anúncios.<br>Para quem cuida do próprio negócio.</p></div><div class="footer-links"><p class="label">Produtos e serviços</p>{products}</div><div class="footer-links"><p class="label">Conte com a MATRIZ</p><a href="prices.html">Como contratar</a><a href="repertoire.html">Abrir demonstrações</a><a href="index.html#sobre">Quem faz a MATRIZ</a><a href="contact.html">Pedir proposta</a>{external(whatsapp_url(),"WhatsApp ↗") if whatsapp_url() else ""}{external(LINKEDIN,"Gabriel Santana · LinkedIn ↗")}</div></div><div class="footer-bottom"><span>© <span id="year" data-year>2026</span> MATRIZ. Tecnologia aplicada.</span><nav class="footer-legal" aria-label="Informações legais"><a href="privacy.html">Privacidade</a><a href="security.html">Segurança</a></nav></div></div></footer>'
-def write_page(path,title,description,body,*,noindex=False,contact=False):
+def write_page(path,title,description,body,*,noindex=False,contact=False,showcase=None):
     url=BASE+('' if path=='index.html' else path)
     csp="default-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'none'; font-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src "+("https://api.web3forms.com" if contact else "'none'")+"; form-action "+("https://api.web3forms.com" if contact else "'none'")+"; upgrade-insecure-requests"
+    share_url = BASE + (showcase['share_image'] if showcase else 'assets/brand/matriz-share.png')
+    share_width, share_height = (showcase['image_width'], showcase['image_height']) if showcase else (1200, 630)
+    brand_alt = "MATRIZ — Seu negócio. Próximo nível. Sistema financeiro, sites, sistemas para negócios e planilhas de controle."
+    share_alt = e(showcase['image_alt']) if showcase else brand_alt
     html=f'''<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="{csp}"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#0A0B0D"><meta name="color-scheme" content="dark"><meta name="robots" content="{'noindex,follow' if noindex else 'index,follow'}"><title>{e(title)}</title><meta name="description" content="{e(description)}"><link rel="canonical" href="{url}">
-<meta property="og:locale" content="pt_BR"><meta property="og:type" content="website"><meta property="og:site_name" content="MATRIZ"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}assets/brand/matriz-share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="MATRIZ — Seu negócio. Próximo nível. Sistema financeiro, sites, sistemas para negócios e planilhas de controle."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(description)}"><meta name="twitter:image" content="{BASE}assets/brand/matriz-share.png">
-<meta name="twitter:image:alt" content="MATRIZ — Sistema financeiro, sites, sistemas para negócios e planilhas de controle."><link rel="icon" href="assets/brand/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/brand/icon-180.png" sizes="180x180"><link rel="preload" href="assets/fonts/space-grotesk-600.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin><link rel="manifest" href="site.webmanifest"><link rel="stylesheet" href="{asset("assets/css/matriz.css")}"><script src="{asset("assets/js/site.js")}" defer></script>{f'<script src="{asset("assets/js/contact-bundle.js")}" defer></script>' if contact else ''}{f'<script src="{asset("assets/js/preview.js")}" defer></script>' if "data-preview" in body else ""}</head>
+<meta property="og:locale" content="pt_BR"><meta property="og:type" content="website"><meta property="og:site_name" content="MATRIZ"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{share_url}"><meta property="og:image:width" content="{share_width}"><meta property="og:image:height" content="{share_height}"><meta property="og:image:alt" content="{share_alt}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(description)}"><meta name="twitter:image" content="{share_url}">
+<meta name="twitter:image:alt" content="{share_alt if showcase else 'MATRIZ — Sistema financeiro, sites, sistemas para negócios e planilhas de controle.'}"><link rel="icon" href="assets/brand/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/brand/icon-180.png" sizes="180x180"><link rel="preload" href="assets/fonts/space-grotesk-600.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin><link rel="manifest" href="site.webmanifest"><link rel="stylesheet" href="{asset("assets/css/matriz.css")}"><script src="{asset("assets/js/site.js")}" defer></script>{f'<script src="{asset("assets/js/contact-bundle.js")}" defer></script>' if contact else ''}{f'<script src="{asset("assets/js/preview.js")}" defer></script>' if "data-preview" in body else ""}</head>
 <body class="page-{'home' if path == 'index.html' else path.removesuffix('.html')}" itemscope itemtype="https://schema.org/Organization"><meta itemprop="url" content="{BASE}">{nav(path)}<main id="main-content" tabindex="-1">{body}</main>{footer()}{preview_dialog() if "data-preview" in body else ""}</body></html>'''
+    if showcase:
+        html=html.replace('</head>',f'<link rel="stylesheet" href="{asset("assets/css/case-demo.css")}"><script src="{asset("assets/js/case-demo.js")}" defer></script></head>')
     if path=='index.html':
         html=html.replace('</head>',f'<link rel="stylesheet" href="{asset("assets/css/capa.css")}"></head>')
     if 'class="product-showcase sample-showcase"' in body:
@@ -143,21 +149,26 @@ def case_tile(project):
         demo=action(project['page']+'#ficha-de-precos','Testar os preços')
     else:
         image=visual(project,sizes='(max-width: 680px) 92vw, (max-width: 1080px) 45vw, 30vw')
-        preview=f'<a class="catalogue-image" href="{e(project["image"])}" {preview_attrs(project)} target="_blank" rel="noopener noreferrer" aria-label="Ampliar imagem de {e(name)}">{image}</a>'
+        if url:
+            preview = f'<a class="catalogue-image" href="{e(url)}" target="_blank" rel="noopener noreferrer" aria-label="Testar {e(name)} em nova aba">{image}</a>'
+        else:
+            preview = f'<a class="catalogue-image" href="{e(project["image"])}" {preview_attrs(project)} target="_blank" rel="noopener noreferrer" aria-label="Ampliar imagem de {e(name)}">{image}</a>'
         demo=external(url,e(project['demo_label']),'button secondary') if url else ''
     kind=PRODUCT_BY_ID[group]['short_name']
     if project.get('display_status') == 'Estudo de redesign':
         kind += ' · ' + project['display_status']
     else:
         kind += ' · Demonstração' if demo else ' · Prévia visual'
-    terms=' '.join([name,description,project['use'],project['image_alt'],project.get('client_summary',''),project.get('customer_context',{}).get('audience',''),repo.replace('-', ' '),kind])
+    terms=' '.join([name,description,project['use'],project['image_alt'],project.get('client_summary',''),project.get('customer_context',{}).get('audience',''),repo.replace('-', ' '),kind,project.get('search_terms','')])
+    detail = 'Ver roteiro de teste' if project.get('guided_demo') else 'Ver projeto'
+    section = '#fluxo' if project.get('guided_demo') else ''
     return f'''<article class="catalogue-item" data-group="{e(group)}" data-live="{int(bool(demo))}" data-terms="{e(terms)}">
       {preview}<div class="catalogue-copy"><p class="catalogue-kind">{e(kind)}</p><h2>{e(name)}</h2><p>{e(description)}</p></div>
-      <div class="catalogue-actions">{demo}<a class="text-link" href="{e(project['page'])}">Ver projeto<span class="visually-hidden"> · {e(name)}</span></a></div>
+      <div class="catalogue-actions">{demo}<a class="text-link" href="{e(project['page'])}{section}">{detail}<span class="visually-hidden"> · {e(name)}</span></a></div>
     </article>'''
 
 def campaign_tile():
-    return '''<article class="catalogue-item" data-group="trafego" data-live="1" data-terms="Da busca ao contato simulador campanha anúncio Google Ads tráfego pago marketing investimento verba cliques contatos vendas">
+    return '''<article class="catalogue-item" data-group="trafego" data-live="1" data-terms="Da busca ao contato simulador campanha anúncio anúncios anunciar Google Ads tráfego pago marketing publicidade divulgação investimento verba cliques contatos vendas">
       <a class="campaign-sample" href="assets/demos/trafego/" aria-label="Abrir o simulador de campanha"><span>Simulação de campanha</span><dl><div><dt>Cliques</dt><dd>400</dd></div><div><dt>Contatos</dt><dd>40</dd></div><div><dt>Vendas</dt><dd>10</dd></div></dl></a>
       <div class="catalogue-copy"><p class="catalogue-kind">Tráfego pago</p><h2>Da busca ao contato</h2><p>Altere o orçamento e acompanhe a estimativa de cliques, contatos e vendas.</p></div>
       <div class="catalogue-actions"><a class="button secondary" href="assets/demos/trafego/">Simular campanha</a><a class="text-link" href="trafego-pago.html">Sobre o serviço</a></div>
@@ -229,7 +240,7 @@ def portfolio_page():
         </div>
         <p id="project-count" class="catalogue-count" role="status" aria-live="polite">{len(cards)} projetos</p>
         <div class="catalogue-grid" id="portfolio-projects">{''.join(cards)}</div>
-        <div class="catalogue-empty" id="catalogue-empty" hidden><h2>Nenhum projeto encontrado.</h2><p>Tente outra palavra ou veja o catálogo completo.</p><button type="button" class="button secondary" id="catalogue-clear">Mostrar todos os projetos</button></div>
+        <div class="catalogue-empty" id="catalogue-empty" hidden><h2 id="catalogue-empty-title">Nenhum projeto encontrado.</h2><p id="catalogue-empty-hint">Tente outra palavra ou veja o catálogo completo.</p><button type="button" class="button primary" id="catalogue-include" hidden>Incluir prévias visuais</button> <button type="button" class="button secondary" id="catalogue-clear">Mostrar todos os projetos</button></div>
       </section>
       <details class="technical-details portfolio-technical" id="repertorio"><summary>Informações técnicas<span aria-hidden="true"></span></summary><div class="technical-content">{repertoire_rows()}</div></details>
     </div>{cta()}'''
@@ -346,9 +357,36 @@ def services_page():
 <section class="case-section purchase-layout"><div><h2>O que vem<br><span class="accent">na proposta.</span></h2></div>{proposal_points()}</section></div>{cta()}'''
     write_page('prices.html','Como contratar — Produtos e tráfego pago MATRIZ','Entenda as etapas do projeto, o investimento, os custos recorrentes e o suporte antes de contratar a MATRIZ.',body)
 
+def guided_case_page(project, product):
+    name = e(project['name'])
+    demo = external(project['demo'], e(project['demo_label']), 'button primary')
+    request = action(product_contact(product, project['name']), 'Pedir algo parecido', True)
+    picture = responsive_image(project, sizes='(max-width:800px) 92vw, 52vw', priority=True)
+    steps = ''.join(f'<li><h3>{e(title)}</h3><p>{e(detail)}</p></li>' for title, detail in project['flow'])
+    features = ''.join(f'<li>{e(item)}</li>' for item in project['features'])
+    source = external(repo_url(project), 'Ver código no GitHub', 'text-link')
+    body = f'''<div class="container case-demo">
+      <nav class="breadcrumb" aria-label="Caminho de navegação"><a href="index.html">MATRIZ</a><span>/</span><a href="repertoire.html?servico={e(product['id'])}">Demonstrações</a><span>/</span><span>{name}</span></nav>
+      <section class="case-lead" id="visao"><div><p class="case-type">{e(product['short_name'])} · Demonstração interativa</p><h1>{name}</h1><p class="case-pitch">{e(project['client_summary'])}</p>
+        <div class="actions">{demo}<a class="text-link" href="#fluxo">Seguir o roteiro</a></div></div>
+        <figure><a class="case-cover" href="{e(project['image'])}" {preview_attrs(project)} target="_blank" rel="noopener noreferrer" aria-label="Ampliar a captura de {name}">{picture}</a>
+        <figcaption>Captura da demonstração com dados de exemplo.</figcaption></figure></section>
+      <section class="case-route" id="fluxo"><h2>Roteiro de teste</h2><ol>{steps}</ol>{external(project['demo'], 'Abrir a demonstração', 'route-link')}</section>
+      <div class="case-bottom"><section id="recursos"><h2>O que você pode adaptar</h2><p>{e(project['adaptation'])}</p>
+        <div class="actions">{request}<button class="text-link case-copy" type="button" id="copy-project" hidden>Copiar link do projeto</button></div>
+        <p id="copy-status" role="status"></p><label id="copy-manual" hidden>Link do projeto<input type="url" id="project-url" readonly></label></section>
+        <div class="case-notes"><details><summary>Recursos da demonstração</summary><ul>{features}</ul></details>
+        <details id="status"><summary>Sobre os dados e as simulações</summary><p>{e(project['limits'])}</p></details>
+        <details id="arquitetura"><summary>Como foi construído</summary><p>{e(project['architecture'])}</p>{source}</details></div></div>
+    </div>'''
+    write_page(project['page'], project['name']+' — Projetos MATRIZ', project['client_summary'], body, showcase=project)
+
 def project_pages():
     for i,p in enumerate(CASES):
         product=PRODUCT_BY_ID.get(p.get('product'))
+        if p.get('guided_demo'):
+            guided_case_page(p, product)
+            continue
         request_url=product_contact(product,p['name']) if product else 'index.html#produtos'
         request_label='Pedir proposta para este produto' if product else 'Conhecer os quatro produtos'
         product_crumb=f'<a href="{product["page"]}">{e(product["name"])}</a>' if product else '<a href="index.html#produtos">Produtos</a>'
@@ -368,12 +406,10 @@ def project_pages():
             demo_link=external(p['demo'],e(p['demo_label']),'button primary')
         elif p['repo']=='bakery-manager':
             demo_link=action('#ficha-de-precos','Testar a precificação',True)
-        flow_label = 'Roteiro de teste' if p.get('guided_demo') else 'Como funciona'
-        flow_action = f'<div class="actions">{demo_link}</div>' if p.get('guided_demo') else ''
         if product and p.get('listed',True):
             product_crumb=f'<a href="repertoire.html?servico={e(product["id"])}&amp;acervo=1">Demonstrações</a>'
         body=f'''<div class="container"><section class="page-hero"><nav class="breadcrumb" aria-label="Caminho de navegação"><a href="index.html">MATRIZ</a><span>/</span>{product_crumb}<span>/</span><span>{e(p['name'])}</span></nav><p class="eyebrow label">{e(case_label)}</p><h1>{e(title)}</h1><p>{e(p.get('client_summary',p['summary']))}</p><div class="case-meta"><span class="status-tag">{e(p.get('display_status',p['status']))}</span></div><div class="actions">{demo_link}{action(request_url,request_label,not demo_link)}</div></section>
-<div class="case-layout"><aside class="case-index" aria-label="Nesta página"><p class="label">Dentro do projeto</p><a href="#visao">Visão geral</a><a href="#fluxo">{flow_label}</a><a href="#recursos">O que foi desenvolvido</a><a href="#arquitetura">Detalhes técnicos</a><a href="#status">Status e evolução</a></aside><div class="case-content"><section class="case-section" id="visao">{screenshot}<div class="two-cols"><div><p class="eyebrow label">O problema</p><h2>O que precisa mudar?</h2><p>{e(p['problem'])}</p></div><div><p class="eyebrow label">A solução</p><h2>O que foi construído.</h2><p>{e(p['solution'])}</p></div></div></section><section class="case-section" id="fluxo"><h2>{flow_label}.</h2><ol class="case-flow">{flow}</ol>{flow_action}</section><section class="case-section" id="recursos"><h2>O que foi desenvolvido.</h2><ul class="feature-list">{features}</ul></section><section class="case-section" id="arquitetura"><details class="technical-details"><summary>Conheça a tecnologia do projeto<span aria-hidden="true"></span></summary><div class="technical-content"><h2>A engenharia por trás.</h2><p>{e(p['architecture'])}</p><div class="tech-list">{stack}</div>{architecture(p)}<div class="actions">{external(repo_url(p),'Ver código no GitHub <span aria-hidden="true">↗</span>','button secondary')}</div><p class="research-note">Referências do projeto: {sources}.</p></div></details></section><section class="case-section" id="status"><h2>O estágio atual. O próximo passo.</h2><p class="source-note">{e(p['limits'])}</p><h3>Possibilidades de evolução</h3><p>{e(p['evolution'])}</p></section><a class="case-next" href="{nxt['page']}"><div><p class="label">Próximo projeto</p><strong>{e(nxt['name'])}</strong></div><span aria-hidden="true">→</span></a></div></div></div>{cta(product,p["name"])}'''
+<div class="case-layout"><aside class="case-index" aria-label="Nesta página"><p class="label">Dentro do projeto</p><a href="#visao">Visão geral</a><a href="#fluxo">Como funciona</a><a href="#recursos">O que foi desenvolvido</a><a href="#arquitetura">Detalhes técnicos</a><a href="#status">Status e evolução</a></aside><div class="case-content"><section class="case-section" id="visao">{screenshot}<div class="two-cols"><div><p class="eyebrow label">O problema</p><h2>O que precisa mudar?</h2><p>{e(p['problem'])}</p></div><div><p class="eyebrow label">A solução</p><h2>O que foi construído.</h2><p>{e(p['solution'])}</p></div></div></section><section class="case-section" id="fluxo"><h2>Como funciona.</h2><ol class="case-flow">{flow}</ol></section><section class="case-section" id="recursos"><h2>O que foi desenvolvido.</h2><ul class="feature-list">{features}</ul></section><section class="case-section" id="arquitetura"><details class="technical-details"><summary>Conheça a tecnologia do projeto<span aria-hidden="true"></span></summary><div class="technical-content"><h2>A engenharia por trás.</h2><p>{e(p['architecture'])}</p><div class="tech-list">{stack}</div>{architecture(p)}<div class="actions">{external(repo_url(p),'Ver código no GitHub <span aria-hidden="true">↗</span>','button secondary')}</div><p class="research-note">Referências do projeto: {sources}.</p></div></details></section><section class="case-section" id="status"><h2>O estágio atual. O próximo passo.</h2><p class="source-note">{e(p['limits'])}</p><h3>Possibilidades de evolução</h3><p>{e(p['evolution'])}</p></section><a class="case-next" href="{nxt['page']}"><div><p class="label">Próximo projeto</p><strong>{e(nxt['name'])}</strong></div><span aria-hidden="true">→</span></a></div></div></div>{cta(product,p["name"])}'''
         write_page(p['page'],p['name']+' — Projetos MATRIZ',p['summary'],body,noindex=not p.get('listed',True))
 
 def contact_page():

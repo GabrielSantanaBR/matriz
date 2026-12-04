@@ -79,7 +79,8 @@
     "customer_context": {
       "audience": "Negócios que trabalham com horários, serviços e clientes.",
       "routine": "O fluxo proposto reúne cliente, serviço e horário em uma agenda."
-    }
+    },
+    "search_terms": "agendamento clientes acompanhamento orçamento propostas"
   },
   {
     "repo": "decisionforge-ai",
@@ -225,7 +226,10 @@
     },
     "demo": "https://gabrielsantanabr.github.io/nossas-delicias-site/",
     "demo_label": "Testar o catálogo",
-    "guided_demo": true
+    "guided_demo": true,
+    "search_terms": "confeitaria doceria encomenda catálogo cardápio bolos doces brownie",
+    "share_image": "assets/compartilhar/vitrine-doces.jpg",
+    "adaptation": "No seu catálogo, podemos organizar as categorias, os tamanhos e as combinações que você vende. Na proposta, definimos também como os pedidos chegam à sua equipe."
   },
   {
     "repo": "curtailment-intelligence",
@@ -385,7 +389,8 @@
     "customer_context": {
       "audience": "Academias, professores e alunos.",
       "routine": "O professor organiza a ficha e o aluno registra séries, cargas e repetições."
-    }
+    },
+    "search_terms": "academia musculação treino ficha de treino carga"
   },
   {
     "repo": "finance-manager",
@@ -461,7 +466,10 @@
     },
     "demo": "https://gabrielsantanabr.github.io/finance-manager/",
     "demo_label": "Testar o sistema financeiro",
-    "guided_demo": true
+    "guided_demo": true,
+    "search_terms": "financeiro finanças boleto boletos pagar receber dinheiro fluxo de caixa",
+    "share_image": "assets/compartilhar/sistema-financeiro-matriz.jpg",
+    "adaptation": "Você escolhe as categorias do seu caixa, quem pode aprovar despesas e quais relatórios precisa conferir no fechamento do mês."
   },
   {
     "repo": "bakery-manager",
@@ -542,7 +550,8 @@
     "customer_context": {
       "audience": "Quem produz e vende alimentos ou outros produtos.",
       "routine": "Informar custos e comparar preço de venda, taxas e margem por produto."
-    }
+    },
+    "search_terms": "planilha precificação preço de venda custos margem de lucro receita"
   },
   {
     "repo": "csv-sales-analyzer",
@@ -642,7 +651,8 @@
     "customer_context": {
       "audience": "Quem recebe arquivos de vendas e precisa entender os resultados.",
       "routine": "Importar as vendas e comparar produtos, categorias e períodos."
-    }
+    },
+    "search_terms": "planilha análise de vendas relatório pedidos csv gráficos"
   },
   {
     "repo": "coffee_five_site",
@@ -717,7 +727,8 @@
     "customer_context": {
       "audience": "Cafeterias com um cardápio que precisa ser fácil de encontrar.",
       "routine": "O visitante busca produtos e explora as categorias do cardápio."
-    }
+    },
+    "search_terms": "cafeteria café café da manhã cardápio bebidas restaurante"
   },
   {
     "repo": "projeto-petshop",
@@ -789,7 +800,10 @@
     },
     "demo": "https://gabrielsantanabr.github.io/projeto-petshop/#atendimento",
     "demo_label": "Explorar a agenda",
-    "guided_demo": true
+    "guided_demo": true,
+    "search_terms": "pet shop petshop clínica agendamento agendar banho tosa consulta veterinária",
+    "share_image": "assets/compartilhar/painel-atendimento.jpg",
+    "adaptation": "A agenda pode acompanhar os serviços, a duração de cada atendimento e os horários da sua equipe. Na proposta, combinamos quem prepara o orçamento e quem confirma a reserva."
   },
   {
     "repo": "institutional-site-template",
