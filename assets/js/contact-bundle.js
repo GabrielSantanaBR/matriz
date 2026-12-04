@@ -42,11 +42,12 @@ if (form) {
   if (mapped && !form.elements.service.value) form.elements.service.value = mapped;
   const project = cleanText(params.get('project'), 100);
   const plan = cleanText(params.get('plan'), 60);
+  const goal = mapped ? cleanText(params.get('objetivo'), 90) : '';
   const description = form.elements.message;
   const serviceField = form.elements.service;
   const initialMessage = project || plan
     ? `Tenho interesse em ${project || 'uma solução'}${plan ? `, com ${plan} como referência` : ''}. Gostaria de entender as opções, o prazo e o investimento. `
-    : '';
+    : goal ? 'Meu objetivo é ' + goal[0].toLocaleLowerCase('pt-BR') + goal.slice(1) + '. ' : '';
   if (!description.value) description.value = initialMessage;
   const count = document.getElementById('message-length');
   const updateLength = () => {
@@ -66,9 +67,15 @@ if (form) {
     if (whatsapp) {
       const link = new URL(whatsapp.href);
       const label = SERVICE_LABELS[value];
-      link.searchParams.set('text', label && value !== 'outro'
+      let greeting = label && value !== 'outro'
         ? 'Olá, Gabriel! Tenho interesse em ' + label + '.'
-        : 'Olá, Gabriel! Quero conversar sobre o meu negócio com a MATRIZ.');
+        : 'Olá, Gabriel! Quero conversar sobre o meu negócio com a MATRIZ.';
+      if (goal && value === mapped) {
+        greeting += ' ' + initialMessage.trim();
+      } else if (project && project !== label && value === mapped) {
+        greeting += ' Minha referência no site é ' + project + '.';
+      }
+      link.searchParams.set('text', greeting);
       whatsapp.href = link.href;
     }
   };

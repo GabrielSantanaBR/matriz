@@ -170,16 +170,16 @@
     "solution": "A vitrine reúne fotos, opções por porção e um ateliê que recalcula o preço conforme as escolhas.",
     "flow": [
       [
-        "Escolha um doce",
-        "Busque por sabor ou filtre por categoria."
+        "Encontre o brownie",
+        "Busque por brownie e abra o Brownie tradicional."
       ],
       [
-        "Monte seu bolo",
-        "Combine massa, recheio, cobertura e número de fatias."
+        "Monte a seleção",
+        "Escolha a caixa com quatro por R$ 32 e adicione à seleção. Aumente a quantidade para duas caixas."
       ],
       [
-        "Confira a seleção",
-        "Ajuste quantidades e baixe a lista com o total ilustrativo."
+        "Confira a lista",
+        "Com apenas essas duas caixas, o total ilustrativo é R$ 64. Baixe a lista para conferir os itens."
       ]
     ],
     "features": [
@@ -224,7 +224,8 @@
       "routine": "O visitante compara opções e guarda a seleção."
     },
     "demo": "https://gabrielsantanabr.github.io/nossas-delicias-site/",
-    "demo_label": "Testar o catálogo"
+    "demo_label": "Testar o catálogo",
+    "guided_demo": true
   },
   {
     "repo": "curtailment-intelligence",
@@ -400,16 +401,16 @@
     "solution": "O painel mostra o saldo disponível e quanto vai sobrar depois dos vencimentos. Cada pagamento registrado aparece no extrato e atualiza os relatórios.",
     "flow": [
       [
-        "Conferir",
-        "Veja o saldo em caixa e quanto sobra depois das contas em aberto."
+        "Confira o caixa de novembro",
+        "Com os dados iniciais, a Papelaria Aurora tem R$ 20.435 em caixa e R$ 2.360 em contas abertas."
       ],
       [
-        "Revisar",
-        "Edite um lançamento pendente, aprove e registre o pagamento ou recebimento."
+        "Registre um pagamento",
+        "Em Vencimentos, registre o pagamento de R$ 1.280 da Papelaria Central."
       ],
       [
-        "Comparar",
-        "Confira o resultado de cada mês e veja quais categorias concentram as despesas."
+        "Compare o resultado",
+        "Na visão geral, o saldo passa a R$ 19.155 e as contas abertas somam R$ 1.080. A previsão de R$ 18.075 já considerava esse pagamento."
       ]
     ],
     "features": [
@@ -459,7 +460,8 @@
       "routine": "Registrar entradas e saídas e consultar o caixa por período."
     },
     "demo": "https://gabrielsantanabr.github.io/finance-manager/",
-    "demo_label": "Testar o sistema financeiro"
+    "demo_label": "Testar o sistema financeiro",
+    "guided_demo": true
   },
   {
     "repo": "bakery-manager",
@@ -707,7 +709,7 @@
     "group": "sites",
     "use": "Site e cardápio para cafeteria",
     "client_summary": "Uma proposta de site com a identidade da cafeteria e um cardápio fácil de explorar.",
-    "display_status": "Proposta de site",
+    "display_status": "Estudo de redesign",
     "product": "sites",
     "card_title": "Coffee Five",
     "card_summary": "Identidade da cafeteria e cardápio em uma navegação simples.",
@@ -731,16 +733,16 @@
     "solution": "O painel acompanha a mesma proposta desde a ficha do tutor até a agenda.",
     "flow": [
       [
-        "Abra a ficha",
-        "Escolha um tutor e consulte a proposta do pet."
+        "Escolha o pet",
+        "Na lista de clientes, abra a proposta de Nino, o gato do exemplo."
       ],
       [
-        "Confira a proposta",
-        "Veja o serviço, o valor e o que está incluído antes de aprovar."
+        "Confira o serviço",
+        "A consulta veterinária tem valor ilustrativo de R$ 160. Veja o que está incluído e aprove a proposta."
       ],
       [
-        "Marque o horário",
-        "Escolha a data e consulte o atendimento na agenda."
+        "Reserve o horário",
+        "Selecione uma data e um horário disponível. Ao confirmar, confira o nome do pet e o serviço na agenda."
       ]
     ],
     "features": [
@@ -786,7 +788,8 @@
       "routine": "A pessoa que atende acompanha a proposta e a marcação na mesma tela."
     },
     "demo": "https://gabrielsantanabr.github.io/projeto-petshop/#atendimento",
-    "demo_label": "Explorar a agenda"
+    "demo_label": "Explorar a agenda",
+    "guided_demo": true
   },
   {
     "repo": "institutional-site-template",
