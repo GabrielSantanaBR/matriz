@@ -207,10 +207,10 @@
       "catalogo/vitrine.js"
     ],
     "listed": true,
-    "image": "assets/previews/vitrine-doces.webp",
-    "image_width": 1100,
-    "image_height": 930,
-    "image_alt": "Vitrine da Nossas Delícias com bolo de chocolate, brownies e fotos do cardápio.",
+    "image": "assets/previews/capa-nossas-delicias.webp",
+    "image_width": 1168,
+    "image_height": 582,
+    "image_alt": "Página inicial da Nossas Delícias com o título “A vitrine da casa”, brownies de chocolate e o botão para explorar o cardápio.",
     "image_note": "Captura da demonstração pública da MATRIZ.",
     "group": "sites",
     "use": "Catálogo e montagem de bolos",
@@ -228,8 +228,18 @@
     "demo_label": "Testar o catálogo",
     "guided_demo": true,
     "search_terms": "confeitaria doceria encomenda catálogo cardápio bolos doces brownie",
-    "share_image": "assets/compartilhar/vitrine-doces.jpg",
-    "adaptation": "No seu catálogo, podemos organizar as categorias, os tamanhos e as combinações que você vende. Na proposta, definimos também como os pedidos chegam à sua equipe."
+    "share_image": "assets/compartilhar/capa-nossas-delicias.jpg",
+    "adaptation": "No seu catálogo, podemos organizar as categorias, os tamanhos e as combinações que você vende. Na proposta, definimos também como os pedidos chegam à sua equipe.",
+    "gallery": [
+      {
+        "image": "assets/previews/vitrine-doces.webp",
+        "image_width": 1100,
+        "image_height": 930,
+        "image_alt": "Vitrine da Nossas Delícias com bolo de chocolate, brownies e fotos do cardápio.",
+        "image_note": "Captura da demonstração pública da MATRIZ.",
+        "label": "Ver imagem da vitrine de doces"
+      }
+    ]
   },
   {
     "repo": "curtailment-intelligence",
@@ -781,10 +791,10 @@
       "src/App.tsx"
     ],
     "listed": true,
-    "image": "assets/previews/painel-atendimento.webp",
-    "image_width": 1100,
-    "image_height": 491,
-    "image_alt": "Painel de atendimento Pata & Companhia com fichas de tutores e abas de propostas e agenda.",
+    "image": "assets/previews/capa-pata-companhia.webp",
+    "image_width": 999,
+    "image_height": 510,
+    "image_alt": "Página inicial da Pata & Companhia com um filhote, o título “Tudo o que seu melhor amigo precisa, em um só lugar” e os botões de compra e agendamento.",
     "image_note": "Captura da demonstração pública da MATRIZ.",
     "group": "sistemas",
     "use": "Clientes, propostas e agenda",
@@ -802,8 +812,18 @@
     "demo_label": "Explorar a agenda",
     "guided_demo": true,
     "search_terms": "pet shop petshop clínica agendamento agendar banho tosa consulta veterinária",
-    "share_image": "assets/compartilhar/painel-atendimento.jpg",
-    "adaptation": "A agenda pode acompanhar os serviços, a duração de cada atendimento e os horários da sua equipe. Na proposta, combinamos quem prepara o orçamento e quem confirma a reserva."
+    "share_image": "assets/compartilhar/capa-pata-companhia.jpg",
+    "adaptation": "A agenda pode acompanhar os serviços, a duração de cada atendimento e os horários da sua equipe. Na proposta, combinamos quem prepara o orçamento e quem confirma a reserva.",
+    "gallery": [
+      {
+        "image": "assets/previews/painel-atendimento.webp",
+        "image_width": 1100,
+        "image_height": 491,
+        "image_alt": "Painel de atendimento Pata & Companhia com fichas de tutores e abas de propostas e agenda.",
+        "image_note": "Captura da demonstração pública da MATRIZ.",
+        "label": "Ver imagem do painel de atendimento"
+      }
+    ]
   },
   {
     "repo": "institutional-site-template",

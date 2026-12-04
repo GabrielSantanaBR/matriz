@@ -111,7 +111,7 @@ def write_page(path,title,description,body,*,noindex=False,contact=False,showcas
 def architecture(p):
     boxes='<span aria-hidden="true">→</span>'.join(f'<b>{e(x)}</b>' for x in p['diagram'])
     return f'<div class="architecture-art"><div class="label">{e(p["name"])} / fluxo da solução</div><div class="architecture-flow">{boxes}</div><p>{e(" · ".join(p["stack"][:3]))}</p><div class="architecture-note">Diagrama de funcionamento</div></div>'
-def responsive_image(p,*,sizes='(max-width: 680px) calc(100vw - 48px), 45vw',priority=False):
+def responsive_image(p,*,sizes='(max-width: 680px) calc(100vw - 48px), 45vw',priority=False,eager=False):
     image=p.get('image_webp',p.get('image'))
     candidates=[]
     for width in [480,960]:
@@ -121,7 +121,7 @@ def responsive_image(p,*,sizes='(max-width: 680px) calc(100vw - 48px), 45vw',pri
     if candidates:
         candidates.append(f'{image} {p["image_width"]}w')
         source_set=f' srcset="{e(", ".join(candidates))}" sizes="{e(sizes)}"'
-    return f'<img src="{e(image)}"{source_set} alt="{e(p["image_alt"])}" width="{p.get("image_width",1440)}" height="{p.get("image_height",900)}" loading="{"eager" if priority else "lazy"}"'+(' fetchpriority="high"' if priority else '')+' decoding="async">'
+    return f'<img src="{e(image)}"{source_set} alt="{e(p["image_alt"])}" width="{p.get("image_width",1440)}" height="{p.get("image_height",900)}" loading="{"eager" if priority or eager else "lazy"}"'+(' fetchpriority="high"' if priority else '')+' decoding="async">'
 
 def visual(p,**kwargs):
     if p.get('image'):return responsive_image(p,**kwargs)
@@ -286,7 +286,7 @@ def demo_showcase():
     for index, (key, label, repo, prompt) in enumerate(choices):
         project = projects[repo]
         controls.append(f'<input class="visually-hidden demo-radio" type="radio" name="demo-capa" id="escolher-{key}" aria-controls="demo-{key}"{" checked" if index == 0 else ""}><label for="escolher-{key}">{e(label)}</label>')
-        image = responsive_image(project, sizes='(max-width: 800px) 92vw, 47vw', priority=index == 0)
+        image = responsive_image(project, sizes='(max-width: 800px) 92vw, 47vw', priority=index == 0, eager=True)
         panels.append(f'''<figure class="demo-panel" id="demo-{key}">
           <a class="demo-screen" href="{e(project['demo'])}" target="_blank" rel="noopener noreferrer" aria-label="Abrir {e(project['name'])} em nova aba">{image}</a>
           <figcaption><div><a class="demo-walkthrough" href="{e(project['page'])}#fluxo">{e(project['name'])}<span class="visually-hidden"> · Ver roteiro de teste</span></a><p>{e(prompt)}</p></div>{external(project['demo'],'Abrir demo','demo-open')}</figcaption>
@@ -364,6 +364,10 @@ def guided_case_page(project, product):
     picture = responsive_image(project, sizes='(max-width:800px) 92vw, 52vw', priority=True)
     steps = ''.join(f'<li><h3>{e(title)}</h3><p>{e(detail)}</p></li>' for title, detail in project['flow'])
     features = ''.join(f'<li>{e(item)}</li>' for item in project['features'])
+    gallery_links = ''.join(
+        f'<a class="text-link" href="{e(item["image"])}" {preview_attrs({**item, "name":project["name"]})} target="_blank" rel="noopener noreferrer">{e(item["label"])}</a>'
+        for item in project.get('gallery', [])
+    )
     source = external(repo_url(project), 'Ver código no GitHub', 'text-link')
     body = f'''<div class="container case-demo">
       <nav class="breadcrumb" aria-label="Caminho de navegação"><a href="index.html">MATRIZ</a><span>/</span><a href="repertoire.html?servico={e(product['id'])}">Demonstrações</a><span>/</span><span>{name}</span></nav>
@@ -375,7 +379,7 @@ def guided_case_page(project, product):
       <div class="case-bottom"><section id="recursos"><h2>O que você pode adaptar</h2><p>{e(project['adaptation'])}</p>
         <div class="actions">{request}<button class="text-link case-copy" type="button" id="copy-project" hidden>Copiar link do projeto</button></div>
         <p id="copy-status" role="status"></p><label id="copy-manual" hidden>Link do projeto<input type="url" id="project-url" readonly></label></section>
-        <div class="case-notes"><details><summary>Recursos da demonstração</summary><ul>{features}</ul></details>
+        <div class="case-notes"><details><summary>Recursos da demonstração</summary><ul>{features}</ul>{gallery_links}</details>
         <details id="status"><summary>Sobre os dados e as simulações</summary><p>{e(project['limits'])}</p></details>
         <details id="arquitetura"><summary>Como foi construído</summary><p>{e(project['architecture'])}</p>{source}</details></div></div>
     </div>'''

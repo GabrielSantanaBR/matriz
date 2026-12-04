@@ -36,9 +36,9 @@
   border-radius: 8px;
   background: #1c1d1c;
 }
-.demo-screen { display: block; }
+.demo-screen { display: block; aspect-ratio: 2 / 1; background: #191a19; }
 .demo-screen:focus-visible { outline-offset: -4px; }
-.demo-screen img { display: block; width: 100%; height: auto; aspect-ratio: 1.85; object-fit: cover; object-position: center top; }
+.demo-screen img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; }
 .demo-panel figcaption { display: flex; align-items: center; justify-content: space-between; gap: 8px 18px; padding: 14px 18px; }
 .demo-walkthrough { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #a87654; color: var(--white); font: 600 1.05rem/1.35 var(--display); }
 .demo-panel figcaption p { font-size: .92rem; line-height: 1.5; margin-top: 3px; }

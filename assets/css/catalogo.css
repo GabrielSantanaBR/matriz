@@ -26,7 +26,8 @@
 .catalogue-item { min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
 .catalogue-page [hidden] { display: none !important; }
 .catalogue-image, .campaign-sample { display: block; width: 100%; aspect-ratio: 1.85; overflow: hidden; border-radius: 6px; }
-.catalogue-image img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.catalogue-image { background: var(--graphite); }
+.catalogue-image img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; }
 .catalogue-item .sample-showcase figcaption { display: none; }
 .catalogue-item .price-sample { width: 100%; aspect-ratio: 1.85; }
 .catalogue-copy { display: grid; gap: 6px; }
