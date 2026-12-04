@@ -188,7 +188,7 @@ def product_preview(product, *, priority=False):
 
 def product_card(product):
     example=next(p for p in PROJECTS if p['repo']==product['example_repo'])
-    labels={'financeiro':'Testar o caixa da Dobra', 'sites':'Visitar a Coffee Five', 'sistemas':'Testar o painel do pet shop'}
+    labels={'financeiro':'Testar o sistema financeiro', 'sites':'Visitar a Coffee Five', 'sistemas':'Testar o painel do pet shop'}
     demo=external(example['demo'],labels[product['id']],'demo-action') if example.get('demo') else ''
     detail_label='Conhecer as planilhas' if product['id']=='planilhas' else 'Sobre o serviço'
     return f'''<article class="catalog-product" data-product="{product['id']}" id="produto-{product['id']}" aria-labelledby="title-{product['id']}"><div class="catalog-product-copy"><h3 id="title-{product['id']}"><a href="{product['page']}">{e(product['name'])}</a></h3><p class="catalog-summary">{e(product['summary'])}</p></div>{product_preview(product)}<div class="demo-actions">{demo}<a class="text-link" href="{product['page']}">{detail_label}<span class="visually-hidden"> · {e(product['name'])}</span></a></div></article>'''

@@ -388,36 +388,36 @@
   },
   {
     "repo": "finance-manager",
-    "name": "Dobra",
+    "name": "Sistema Financeiro MATRIZ",
     "category": "Sistemas",
     "status": "Demonstração publicada",
     "featured": true,
     "page": "gestao-financeira.html",
     "service": "financeiro",
-    "headline": "O caixa da papelaria em um só lugar.",
-    "summary": "Saldo, extrato, vencimentos e aprovações na demonstração de uma papelaria.",
-    "problem": "Movimentações, responsabilidades e regras de aprovação precisam de uma base consistente para manter a rastreabilidade financeira.",
-    "solution": "Um caderno de caixa interativo reúne saldo, vencimentos, extrato e lançamentos pendentes de revisão.",
+    "headline": "Quanto sobra no caixa depois das contas?",
+    "summary": "Explore o caixa da Papelaria Aurora, revise lançamentos e compare o resultado de três meses.",
+    "problem": "A papelaria precisa saber quanto pode gastar depois de reservar o dinheiro das contas em aberto.",
+    "solution": "O painel mostra o saldo disponível e quanto vai sobrar depois dos vencimentos. Cada pagamento registrado aparece no extrato e atualiza os relatórios.",
     "flow": [
       [
         "Conferir",
-        "Consulte o saldo e os próximos vencimentos."
+        "Veja o saldo em caixa e quanto sobra depois das contas em aberto."
       ],
       [
         "Revisar",
-        "Aprove ou recuse os lançamentos pendentes."
+        "Edite um lançamento pendente, aprove e registre o pagamento ou recebimento."
       ],
       [
-        "Acompanhar",
-        "Filtre o extrato por período ou categoria e exporte as movimentações."
+        "Comparar",
+        "Confira o resultado de cada mês e veja quais categorias concentram as despesas."
       ]
     ],
     "features": [
-      "Visão do saldo e das movimentações",
-      "Agenda de vencimentos",
-      "Aprovação e recusa de lançamentos",
-      "Extrato por categoria e período",
-      "Exportação em CSV"
+      "Saldo atual e projeção após pagar as contas",
+      "Revisão e aprovação de lançamentos",
+      "Registro de pagamentos e recebimentos",
+      "Busca no extrato e exportação dos movimentos filtrados em CSV",
+      "Comparativo de três meses e despesas por categoria"
     ],
     "stack": [
       "Python",
@@ -441,25 +441,25 @@
       "docs/architecture.md"
     ],
     "listed": true,
-    "image": "assets/previews/dobra-caixa.webp",
-    "image_width": 1330,
-    "image_height": 748,
-    "image_alt": "Caderno de caixa Dobra com saldo, entradas, saídas e vencimentos da papelaria.",
-    "image_note": "Captura da demonstração Dobra, com movimentações fictícias.",
+    "image": "assets/previews/sistema-financeiro-matriz.webp",
+    "image_width": 1440,
+    "image_height": 900,
+    "image_alt": "Visão geral do Sistema Financeiro MATRIZ com saldo em caixa, contas a pagar e últimos movimentos.",
+    "image_note": "Captura do sistema com dados fictícios da Papelaria Aurora.",
     "group": "financeiro",
     "use": "Gestão financeira",
-    "client_summary": "Confira o saldo da papelaria, revise um lançamento e acompanhe os próximos pagamentos.",
+    "client_summary": "Confira quanto sobra no caixa da papelaria depois das contas e veja como um pagamento altera o saldo.",
     "display_status": "Demonstração interativa",
     "product": "financeiro",
-    "card_title": "Dobra · Controle financeiro",
-    "card_summary": "Caixa, vencimentos e aprovações de uma papelaria fictícia.",
+    "card_title": "Sistema Financeiro MATRIZ",
+    "card_summary": "Revise um lançamento da Papelaria Aurora, registre o pagamento e acompanhe a mudança no caixa.",
     "card_note": "Demonstração interativa",
     "customer_context": {
       "audience": "Negócios com receitas, despesas e mais de uma pessoa no controle.",
       "routine": "Registrar entradas e saídas e consultar o caixa por período."
     },
     "demo": "https://gabrielsantanabr.github.io/finance-manager/",
-    "demo_label": "Explorar o caixa"
+    "demo_label": "Testar o sistema financeiro"
   },
   {
     "repo": "bakery-manager",
