@@ -127,3 +127,20 @@
   .guide-layout { grid-template-columns: minmax(0,1fr); gap: 18px; }
   .guide-item summary { min-height: 48px; }
 }
+
+.container.purchase-page { max-width: 1480px; padding-top: clamp(24px, 4vw, 58px); }
+.purchase-page > .breadcrumb { margin-bottom: clamp(24px, 4vw, 52px); }
+.purchase-start { display: grid; grid-template-columns: minmax(0,.87fr) minmax(0,1.13fr); align-items: start; gap: clamp(30px,6vw,90px); padding-bottom: clamp(32px,5vw,74px); }
+.purchase-start .page-hero, .purchase-start .guide-layout { margin: 0; padding: 0; border: 0; }
+.purchase-start .page-hero > p { max-width: 39ch; }
+.purchase-start .guide-layout { display: block; }
+.purchase-start .guide-layout > div:first-child > p { max-width: 55ch; margin: 8px 0 20px; }
+.purchase-start .guide-body > p { max-width: 64ch; }
+.purchase-start .guide-item summary { padding-inline: 16px; }
+@media (max-width: 800px) {
+  .purchase-start { grid-template-columns: minmax(0,1fr); gap: 32px; }
+}
+.proposal-channels { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.proposal-channels [hidden] { display: none; }
+.proposal-channels .button.secondary { color: #53331e; border: 1px solid #997656; background: transparent; min-height: 48px; }
+.proposal-channels .button.secondary:hover { background: #ebdfce; }

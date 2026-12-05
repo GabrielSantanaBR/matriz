@@ -102,6 +102,8 @@ function contactFixture({online=true,phone='',search='',message='Preciso de um s
   for(const [name,value] of Object.entries(fields)){const input=element(name);input.name=name;input.value=value;form.elements[name]=input;const error=element(name+'-error');error.hidden=true;}
   form.elements.service.selectedOptions=[{textContent:'Sistema financeiro'}];
   form.elements.botcheck={checked:false};
+  form.dataset.whatsapp='5521999991000';
+  const chat=element('proposal-chat');
   for(const id of ['form-status','message-length','contact-interest'])element(id);
   const optional=element('optional');optional.open=false;
   form.elements.phone.closest=selector=>selector==='details'?optional:null;
@@ -113,7 +115,7 @@ function contactFixture({online=true,phone='',search='',message='Preciso de um s
   const navigator={onLine:online};
   const context={document,navigator,URLSearchParams,AbortController,setTimeout,clearTimeout,Date:class extends Date{static now(){return now;}},location:{search,assign:x=>destinations.push(x)},sessionStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)},addEventListener:(type,fn)=>{globalEvents[type]=fn;},FormData:class{constructor(){return Object.entries(form.elements).filter(([,x])=>'value' in x).map(([k,x])=>[k,x.value]);}},fetch:async(url,options)=>{requests.push({url,payload:JSON.parse(options.body)});if(requests.length===1)throw new TypeError('Offline');return {ok:true,status:200,json:async()=>({success:true})};}};
   runInNewContext(file('contact-bundle.js'),context);
-  return {form,document,button,optional,navigator,requests,destinations,storage,globalEvents,advance:ms=>{now+=ms;},submit:()=>form.emit('submit',{preventDefault(){}})};
+  return {form,document,button,optional,navigator,requests,destinations,storage,globalEvents,advance:ms=>{now+=ms;},submit:()=>form.emit('submit',{preventDefault(){}}),chat:()=>form.emit('submit',{submitter:chat,preventDefault(){}})};
 }
 test('contact preserves written content, reveals invalid optional fields and explains offline state without sending',async()=>{
   const f=contactFixture({online:false,phone:'123',search:'?service=web&project=Novo%20produto'});
@@ -167,4 +169,16 @@ test('changing service clears an untouched suggestion and keeps the visitor’s 
   await service.emit('change');
   assert.equal(message.value,'Quero organizar os clientes da minha loja.');
   assert.match(message.placeholder,/caixa/);
+});
+
+test('opening the studio chat carries the form data without submitting a second enquiry', async () => {
+  const f = contactFixture({service:'trafego',message:'Divulgar serviços de reforma & pintura.',phone:'(11) 98888-1234'});
+  await f.chat();
+  assert.equal(f.requests.length, 0);
+  assert.equal(f.destinations.length, 1);
+  const chat = new URL(f.destinations[0]);
+  assert.equal(chat.origin + chat.pathname, 'https://wa.me/5521999991000');
+  for (const value of ['Pessoa de teste','teste@example.com','Tráfego pago',f.form.elements.message.value,'(11) 98888-1234']) {
+    assert.ok(chat.searchParams.get('text').includes(value));
+  }
 });

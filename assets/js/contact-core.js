@@ -11,8 +11,39 @@ export function validateFields(fields) {
   if (cleanText(fields.message).length < 10) errors.message='Conte em uma frase o que você precisa, com pelo menos 10 caracteres.';
   return errors;
 }
+function whatsappNumber(phone) {
+  const text = cleanText(phone, 25);
+  if (!/^\+?[\d\s().-]+$/.test(text)) return '';
+  const digits = text.replace(/\D/g, '');
+  if (text.startsWith('+')) return /^[1-9]\d{9,14}$/.test(digits) ? digits : '';
+  if (/^[1-9]\d{9,10}$/.test(digits)) return '55' + digits;
+  return /^[1-9]\d{11,14}$/.test(digits) ? digits : '';
+}
+function chatLink(number, message) {
+  return 'https://wa.me/' + number + '?text=' + encodeURIComponent(message);
+}
+export function proposalChat(fields, studioNumber) {
+  const lines = [
+    'Olá, MATRIZ! Sou ' + cleanText(fields.name, 80) + ' e gostaria de uma proposta.',
+    'Serviço: ' + SERVICE_LABELS[fields.service],
+    'Meu pedido: ' + cleanText(fields.message),
+    'E-mail para retorno: ' + cleanText(fields.email, 160)
+  ];
+  for (const [key, label, limit] of [['company','Empresa',100], ['phone','WhatsApp',25], ['budget','Investimento previsto',100]]) {
+    const value = cleanText(fields[key], limit);
+    if (value) lines.push(label + ': ' + value);
+  }
+  return chatLink(studioNumber, lines.join('\n'));
+}
 export function createPayload(fields, accessKey) {
-  return {access_key:accessKey,subject:'Novo contato — MATRIZ',from_name:'Site MATRIZ',name:cleanText(fields.name,80),email:cleanText(fields.email,160),Empresa:cleanText(fields.company,100),WhatsApp:cleanText(fields.phone,25),Projeto:SERVICE_LABELS[fields.service] || 'Outro',Investimento:cleanText(fields.budget,100),message:cleanText(fields.message),botcheck:''};
+  const payload = {access_key:accessKey,subject:'Novo contato — MATRIZ',from_name:'Site MATRIZ',name:cleanText(fields.name,80),email:cleanText(fields.email,160),Empresa:cleanText(fields.company,100),WhatsApp:cleanText(fields.phone,25),Projeto:SERVICE_LABELS[fields.service] || 'Outro',Investimento:cleanText(fields.budget,100),message:cleanText(fields.message),botcheck:''};
+  const number = whatsappNumber(payload.WhatsApp);
+  if (number) {
+    const request = payload.message.length > 340 ? payload.message.slice(0, 337) + '…' : payload.message;
+    const greeting = 'Olá, ' + payload.name + '! Aqui é o Gabriel, da MATRIZ. Recebi seu pedido sobre ' + payload.Projeto + '.\n\nVocê escreveu: “' + request + '”\n\nPodemos conversar sobre os detalhes para eu preparar sua proposta?';
+    payload['Atender cliente no WhatsApp'] = chatLink(number, greeting);
+  }
+  return payload;
 }
 export async function sendContact(payload, {fetchImpl = fetch, timeoutMs = 12000} = {}) {
   const controller = new AbortController();

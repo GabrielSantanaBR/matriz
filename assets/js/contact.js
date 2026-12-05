@@ -1,8 +1,10 @@
-import { SERVICE_LABELS, LEGACY_SERVICES, cleanText, validateFields, createPayload, sendContact } from './contact-core.js';
+import { SERVICE_LABELS, LEGACY_SERVICES, cleanText, validateFields, createPayload, proposalChat, sendContact } from './contact-core.js';
 const form = document.getElementById('secure-contact-form');
 if (form) {
   form.dataset.enhanced = 'true';
   form.noValidate = true;
+  const chatButton = document.getElementById('proposal-chat');
+  if (chatButton) chatButton.hidden = false;
   const status = document.getElementById('form-status');
   const button = form.querySelector('[type=submit]');
   const buttonLabel = [...button.childNodes].map(node => node.cloneNode(true));
@@ -92,6 +94,10 @@ if (form) {
       message('Confira os campos indicados antes de enviar.','error'); return;
     }
     if (navigator.onLine === false) { message('Você está sem conexão. Seus campos continuam aqui; envie quando a conexão voltar.','offline'); return; }
+    if (event.submitter === chatButton && chatButton) {
+      location.assign(proposalChat(fields, form.dataset.whatsapp));
+      return;
+    }
     const remaining = Math.ceil((15000-(Date.now()-lastAttempt))/1000);
     if (remaining > 0) { message(`Aguarde ${remaining} ${remaining === 1 ? 'segundo' : 'segundos'} antes de tentar novamente.`,'error'); return; }
     lastAttempt=Date.now();saveLast(lastAttempt);sending=true;

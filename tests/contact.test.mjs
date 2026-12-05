@@ -23,3 +23,16 @@ test('contact exposes four products, paid traffic and help and maps old technica
   assert.deepEqual(validateFields({...valid,service:'planilhas'}),{});
   assert.equal(createPayload({...valid,service:'planilhas'},'public-form-id').Projeto,'Planilhas de controle');
 });
+
+test('lead email opens a customer chat with the requested service and a personal greeting', () => {
+  const fields = {...valid, name:'Ana', message:'Quero tráfego para reformas & pintura.', service:'trafego'};
+  for (const [phone, expected] of [['(11) 98888-1234','5511988881234'],['+55 11 98888-1234','5511988881234'],['+1 (212) 555-0123','12125550123']]) {
+    const payload = createPayload({...fields, phone}, 'test');
+    const url = new URL(payload['Atender cliente no WhatsApp']);
+    assert.equal(url.origin, 'https://wa.me');
+    assert.equal(url.pathname, '/' + expected);
+    const text = url.searchParams.get('text');
+    for (const part of ['Olá, Ana!', 'Tráfego pago', fields.message]) assert.ok(text.includes(part));
+  }
+  assert.ok(!Object.hasOwn(createPayload(fields, 'test'), 'Atender cliente no WhatsApp'));
+});
