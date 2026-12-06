@@ -10,11 +10,11 @@
   grid-template-rows: auto 1fr;
   grid-template-areas: "intro form" "followup form";
   align-items: start;
-  gap: clamp(32px, 5vw, 70px) clamp(32px, 6vw, 92px);
+  gap: clamp(24px, 3vw, 42px) clamp(32px, 6vw, 92px);
 }
 .proposal-intro { grid-area: intro; }
 .proposal-intro h1 {
-  font-size: clamp(3rem, 6.7vw, 6.8rem);
+  font-size: clamp(3rem, 6.2vw, 5.7rem);
   line-height: .99;
   letter-spacing: -.06em;
 }
@@ -28,12 +28,13 @@
   text-decoration: underline;
   text-underline-offset: 5px;
 }
-.proposal-followup { grid-area: followup; max-width: 38ch; }
-.proposal-followup h2 { font-size: 1.5rem; margin-bottom: 12px; }
-.proposal-signature { margin-top: 20px; padding-left: 13px; border-left: 3px solid var(--hot); }
-.proposal-signature strong, .proposal-signature span { display: block; }
-.proposal-signature strong { color: var(--white); }
-.proposal-signature span { font-size: .9rem; }
+.proposal-followup { grid-area: followup; max-width: 43ch; padding: clamp(20px, 2.8vw, 34px); background: #211e1a; border-radius: 10px; }
+.proposal-followup h2 { font: 600 1.3rem/1.25 var(--display); margin: 22px 0 6px; }
+.proposal-signature { display: flex; align-items: center; gap: 12px; }
+.proposal-signature img { flex: 0 0 44px; border-radius: 8px; background: var(--carbon); }
+.proposal-signature strong { display: block; color: var(--white); font: 600 1.07rem/1.4 var(--display); }
+.proposal-signature span { font-size: .88rem; }
+.proposal-followup .proposal-whatsapp { margin-top: 6px; }
 .page-contact .proposal-layout .contact-form {
   grid-area: form;
   min-width: 0;
@@ -44,11 +45,19 @@
   background: #f5f1e9;
   color: #23211f;
   color-scheme: light;
+  container-type: inline-size;
 }
-.proposal-layout .contact-form h2 {
-  margin-bottom: 26px;
+.proposal-fields { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.proposal-fields + .proposal-fields { margin-top: 16px; }
+.proposal-fields legend, .proposal-layout .proposal-send h2 {
+  margin: 0 0 16px;
+  padding: 0;
+  font-family: var(--display);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.04em;
   color: #23211f;
-  font-size: clamp(1.65rem, 2.6vw, 2.35rem);
+  font-size: clamp(1.4rem, 2.3vw, 1.9rem);
 }
 .proposal-layout .field { margin-bottom: 16px; }
 .proposal-layout .field-row { gap: 0 14px; }
@@ -89,7 +98,30 @@
 }
 .page-prices .proposal-points dt { color: #29241f; }
 .page-prices .proposal-points dd { color: #514c45; }
-.page-thanks .simple-page .actions { justify-content: inherit; }
+.proposal-send { margin-top: 10px; }
+.proposal-layout .proposal-send h2 { margin-bottom: 7px; }
+.proposal-delivery { margin: 0; color: #453c32; line-height: 1.55; }
+.proposal-layout .proposal-send .consent-note { margin: 8px 0 16px; font-size: .82rem; }
+@container (max-width: 378px) {
+  .proposal-layout .field-row { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .proposal-channels > button { width: 100%; }
+}
+.receipt-page { display: grid; place-items: center; padding-block: clamp(36px, 7vw, 98px); }
+.receipt { width: min(100%, 640px); border-radius: 12px; overflow: hidden; background: #f7f0e5; color: #2e251c; }
+.receipt-body { padding: clamp(22px, 4vw, 50px); }
+.receipt-check { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--hot); }
+.receipt-check::after { content: ''; width: 18px; height: 10px; border-left: 3px solid #302013; border-bottom: 3px solid #302013; transform: translateY(-2px) rotate(-45deg); }
+.receipt-body h1 { margin: 18px 0 14px; color: #2e251c; font: 600 clamp(2.7rem, 6vw, 4.8rem)/1 var(--display); letter-spacing: -.06em; }
+.receipt-body h1 span { color: #a34616; }
+.receipt-body p { max-width: 43ch; color: #51463d; }
+.receipt-signer { margin: 20px 0 0; }
+.receipt-signer strong, .receipt-signer span { display: block; }
+.receipt-signer strong { color: #302820; }
+.receipt-signer span { font-size: .87rem; }
+.receipt-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; padding: 16px clamp(22px, 4vw, 50px); background: #e9ddcc; }
+.receipt-actions .text-link { min-height: 44px; color: #713810; }
+.receipt-actions a:focus-visible { outline: 2px solid #713810; outline-offset: 3px; }
+
 @media (max-width: 790px) {
   .proposal-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -98,6 +130,7 @@
     gap: 26px;
   }
   .proposal-intro h1 br { display: none; }
+  .proposal-followup { max-width: none; }
   .proposal-intro > p { max-width: 43ch; margin-top: 12px; margin-bottom: 2px; }
 }
 @media (max-width: 420px) {

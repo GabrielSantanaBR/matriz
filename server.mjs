@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, resolve, relative } from 'node:path';
-import { publicText } from './site-response.mjs';
+import { publicText, publicProposalUrl } from './site-response.mjs';
 
 const root = process.cwd();
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.ico':'image/x-icon','.woff2':'font/woff2','.xml':'application/xml','.txt':'text/plain; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json'};
@@ -10,13 +10,19 @@ const isProduction = process.env.NODE_ENV === 'production' || Boolean(process.en
 const port = Number(process.env.PORT) || 4173;
 createServer(async (req, res) => {
   try {
-    let pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    const url = new URL(req.url, 'http://localhost');
+    let pathname = decodeURIComponent(url.pathname);
     if (isProduction && /^\/(?:__qa|__research)(?:\/|$)/.test(pathname)) {
       res.writeHead(404, {'Content-Type': 'text/plain; charset=utf-8'});
       res.end('Not found');
       return;
     }
     pathname = pathname.replace(/^\/(?:dataforge-portfolio|matriz)(?=\/)/, '');
+    if (isProduction && pathname === '/contact.html' && ['GET','HEAD'].includes(req.method)) {
+      res.writeHead(302, {Location: publicProposalUrl(url.searchParams), 'Cache-Control': 'no-store'});
+      res.end();
+      return;
+    }
     let directory = root, name = pathname.replace(/^\/+/, '') || 'index.html';
     let mock = false;
     if (name === '__qa/' || name === '__qa/index.html') name = 'tests/browser/index.html';

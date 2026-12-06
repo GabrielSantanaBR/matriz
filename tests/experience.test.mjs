@@ -107,7 +107,7 @@ function contactFixture({online=true,phone='',search='',message='Preciso de um s
   for(const id of ['form-status','message-length','contact-interest'])element(id);
   const optional=element('optional');optional.open=false;
   form.elements.phone.closest=selector=>selector==='details'?optional:null;
-  const button=element('submit');button.childNodes=[{textContent:'Começar a conversa',cloneNode(){return {...this};}}];
+  const button=element('proposal-email');button.childNodes=[{textContent:'Começar a conversa',cloneNode(){return {...this};}}];
   form.querySelector=()=>button;
   form.querySelectorAll=()=>Object.values(form.elements).filter(input=>input.attributes?.['aria-invalid']);
   form.reportValidity=()=>true;
@@ -115,7 +115,7 @@ function contactFixture({online=true,phone='',search='',message='Preciso de um s
   const navigator={onLine:online};
   const context={document,navigator,URLSearchParams,AbortController,setTimeout,clearTimeout,Date:class extends Date{static now(){return now;}},location:{search,assign:x=>destinations.push(x)},sessionStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)},addEventListener:(type,fn)=>{globalEvents[type]=fn;},FormData:class{constructor(){return Object.entries(form.elements).filter(([,x])=>'value' in x).map(([k,x])=>[k,x.value]);}},fetch:async(url,options)=>{requests.push({url,payload:JSON.parse(options.body)});if(requests.length===1)throw new TypeError('Offline');return {ok:true,status:200,json:async()=>({success:true})};}};
   runInNewContext(file('contact-bundle.js'),context);
-  return {form,document,button,optional,navigator,requests,destinations,storage,globalEvents,advance:ms=>{now+=ms;},submit:()=>form.emit('submit',{preventDefault(){}}),chat:()=>form.emit('submit',{submitter:chat,preventDefault(){}})};
+  return {form,document,button,optional,navigator,requests,destinations,storage,globalEvents,advance:ms=>{now+=ms;},submit:()=>form.emit('submit',{submitter:button,preventDefault(){}}),chat:()=>form.emit('submit',{submitter:chat,preventDefault(){}})};
 }
 test('contact preserves written content, reveals invalid optional fields and explains offline state without sending',async()=>{
   const f=contactFixture({online:false,phone:'123',search:'?service=web&project=Novo%20produto'});

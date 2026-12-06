@@ -36,3 +36,23 @@ test('lead email opens a customer chat with the requested service and a personal
   }
   assert.ok(!Object.hasOwn(createPayload(fields, 'test'), 'Atender cliente no WhatsApp'));
 });
+
+test('the reply link preserves accents, chosen text and a Brazilian area code of 55', () => {
+  const message = 'Orçamento para almoço + café & doce #2 🍰\nna terça.';
+  const fields = {...valid, name:'Luísa', phone:'(55) 98888-1234', message};
+  assert.deepEqual(validateFields(fields), {});
+  const reply = new URL(createPayload(fields, 'test')['Atender cliente no WhatsApp']);
+  assert.equal(reply.pathname, '/5555988881234');
+  assert.ok(reply.searchParams.get('text').includes(message));
+  assert.ok(validateFields({...fields,phone:'+00000000000'}).phone);
+});
+
+test('long descriptions keep a valid WhatsApp reply when the excerpt ends inside an emoji', () => {
+  const message = 'a'.repeat(336) + '🍰 quero um catálogo de doces.';
+  const fields = {...valid, phone:'(11) 98888-1234', message};
+  const payload = createPayload(fields, 'test');
+  assert.equal(payload.message, message);
+  const reply = new URL(payload['Atender cliente no WhatsApp']);
+  assert.ok(reply.searchParams.get('text').includes('a'.repeat(336) + '…'));
+  assert.ok(!reply.searchParams.get('text').includes('\uFFFD'));
+});

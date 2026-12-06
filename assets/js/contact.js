@@ -6,7 +6,7 @@ if (form) {
   const chatButton = document.getElementById('proposal-chat');
   if (chatButton) chatButton.hidden = false;
   const status = document.getElementById('form-status');
-  const button = form.querySelector('[type=submit]');
+  const button = document.getElementById('proposal-email');
   const buttonLabel = [...button.childNodes].map(node => node.cloneNode(true));
   const params = new URLSearchParams(location.search);
   const requestedService = params.get('service');
@@ -94,7 +94,7 @@ if (form) {
       message('Confira os campos indicados antes de enviar.','error'); return;
     }
     if (navigator.onLine === false) { message('Você está sem conexão. Seus campos continuam aqui; envie quando a conexão voltar.','offline'); return; }
-    if (event.submitter === chatButton && chatButton) {
+    if (chatButton && event.submitter !== button) {
       location.assign(proposalChat(fields, form.dataset.whatsapp));
       return;
     }
