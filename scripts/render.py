@@ -42,7 +42,8 @@ def external(url, label, cls=''):
     name=unescape(re.sub(r'<[^>]+>','',label)).replace('↗','').strip()
     return f'<a href="{e(url)}" target="_blank" rel="noopener noreferrer" aria-label="{e(name)} (abre em nova aba)" class="{cls}">{label}</a>'
 def repo_url(p): return GITHUB+p['repo']+('/tree/'+p['branch'] if p.get('branch') else '')
-def brand(): return '<a class="brand" href="index.html" aria-label="MATRIZ — início"><img src="assets/brand/logo-matriz-96.webp" alt="" width="47" height="47" decoding="async"><strong itemprop="name">MATRIZ</strong></a>'
+def brand():
+    return '<a class="brand" href="index.html" aria-label="MATRIZ — início"><img class="brand-symbol" src="assets/brand/icon-192.png" alt="" width="36" height="56" decoding="async"><strong itemprop="name">MATRIZ</strong></a>'
 def action(href,label,primary=False):
     return f'<a class="button {"primary" if primary else "secondary"}" href="{e(href)}">{label}</a>'
 
@@ -68,13 +69,22 @@ def project_context(project):
     return f'<dl class="example-context"><div><dt>Para quem</dt><dd>{e(context["audience"])}</dd></div><div><dt>Na rotina</dt><dd>{e(context["routine"])}</dd></div></dl>'
 
 def nav(active):
-    links=[('index.html#produtos','Serviços'),(TRAFFIC['page'],TRAFFIC['name']),('repertoire.html','Demonstrações'),('prices.html','Como contratar')]
-    navlinks=''.join(f'<a href="{url}"'+(' aria-current="page"' if active==url else '')+f'>{label}</a>' for url,label in links)
+    links=[('index.html','Início'),('index.html#produtos','Serviços'),(TRAFFIC['page'],TRAFFIC['name']),('repertoire.html','Demonstrações'),('prices.html','Como contratar')]
+    section=active
+    if active in {p['page'] for p in CATALOG}:
+        section='index.html#produtos'
+    elif active in {p['page'] for p in CASES} or active=='project.html':
+        section='repertoire.html'
+    def navlink(url, label):
+        state=(' aria-current="page"' if active==url else ' aria-current="location"') if section==url else ''
+        return f'<a href="{url}"{state}>{label}</a>'
+    navlinks=''.join(navlink(url,label) for url,label in links)
+    contact_state=' aria-current="page"' if active=='contact.html' else ''
     return f'''<a class="skip-link" href="#main-content">Pular para o conteúdo</a>
 <header class="site-header"><div class="container header-inner">{brand()}
 <button class="menu-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Abrir menu"><span>Menu</span><i aria-hidden="true"></i></button>
-<nav class="main-nav" id="main-nav" aria-label="Navegação principal">{navlinks}<a class="mobile-contact" href="contact.html">Pedir proposta</a></nav>
-<a class="button header-cta" href="contact.html">Pedir proposta</a></div></header>'''
+<nav class="main-nav" id="main-nav" aria-label="Navegação principal">{navlinks}<a class="mobile-contact" href="contact.html"{contact_state}>Pedir proposta</a></nav>
+<a class="button header-cta" href="contact.html"{contact_state}>Pedir proposta</a></div></header>'''
 def footer():
     products=''.join(f'<a href="{p["page"]}">{e(p["name"])}</a>' for p in CATALOG)+f'<a href="{TRAFFIC["page"]}">Tráfego pago</a>'
     return f'<footer class="site-footer"><div class="container"><div class="footer-top"><div class="footer-brand">{brand()}<p>Sites, sistemas, planilhas e anúncios.<br>Para quem cuida do próprio negócio.</p></div><div class="footer-links"><p class="label">Produtos e serviços</p>{products}</div><div class="footer-links"><p class="label">Conte com a MATRIZ</p><a href="prices.html">Como contratar</a><a href="repertoire.html">Abrir demonstrações</a><a href="index.html#sobre">Quem faz a MATRIZ</a><a href="contact.html">Pedir proposta</a>{external(whatsapp_url(),"WhatsApp ↗") if whatsapp_url() else ""}{external(LINKEDIN,"Gabriel Santana · LinkedIn ↗")}</div></div><div class="footer-bottom"><span>© <span id="year" data-year>2026</span> MATRIZ. Tecnologia aplicada.</span><nav class="footer-legal" aria-label="Informações legais"><a href="privacy.html">Privacidade</a><a href="security.html">Segurança</a></nav></div></div></footer>'
@@ -131,12 +141,19 @@ def preview_attrs(p):
     return f'data-preview data-preview-title="{e(p["name"])}" data-preview-alt="{e(p.get("image_alt",p["name"]))}" data-preview-caption="{e(p.get("image_note","Prévia do projeto."))}"'
 
 def preview_dialog():
-    return '''<dialog class="preview-dialog" id="preview-dialog" aria-labelledby="preview-title" aria-describedby="preview-caption"><div class="preview-header"><h2 id="preview-title">Prévia do projeto</h2><button class="preview-close" id="preview-close" type="button" autofocus>Fechar <span aria-hidden="true">×</span></button></div><div class="preview-stage" id="preview-stage" tabindex="0" role="region" aria-label="Imagem do projeto"><img id="preview-image" alt="" width="1440" height="900" decoding="async" hidden></div><p class="preview-load-status" id="preview-load-status" role="status" aria-live="polite"></p><div class="preview-footer"><p id="preview-caption"></p><div class="preview-actions"><button class="button secondary" id="preview-zoom" type="button" aria-pressed="false">Ampliar detalhes</button><a class="text-link" id="preview-original" href="assets/brand/logo-matriz.png" target="_blank" rel="noopener noreferrer">Abrir original <span aria-hidden="true">↗</span><span class="visually-hidden"> em nova aba</span></a></div></div></dialog>'''
+    return '''<dialog class="preview-dialog" id="preview-dialog" aria-labelledby="preview-title" aria-describedby="preview-caption">
+      <div class="preview-header"><h2 id="preview-title">Prévia do projeto</h2><button class="preview-close" id="preview-close" type="button" autofocus>Fechar <span aria-hidden="true">×</span></button></div>
+      <div class="preview-stage" id="preview-stage" tabindex="0" role="region" aria-label="Imagem do projeto"><div class="preview-canvas"><img id="preview-image" alt="" width="1440" height="900" decoding="async" hidden></div></div>
+      <p class="preview-load-status" id="preview-load-status" role="status" aria-live="polite"></p>
+      <div class="preview-toolbar"><div class="preview-paging" id="preview-paging" role="group" aria-label="Imagens do projeto" hidden><button id="preview-prev" type="button" aria-label="Imagem anterior">←</button><span id="preview-page-count" aria-live="polite"></span><button id="preview-next" type="button" aria-label="Próxima imagem">→</button></div>
+      <div class="preview-levels" role="group" aria-label="Zoom da imagem"><button type="button" id="preview-minus" aria-label="Diminuir zoom">−</button><button type="button" id="preview-fit" aria-label="Ajustar à tela" title="Ajustar à tela">Ajustar</button><button type="button" id="preview-zoom" aria-label="Aumentar zoom">+</button><output id="preview-percent" aria-live="polite" aria-label="Zoom atual">100%</output></div></div>
+      <div class="preview-footer"><p id="preview-caption"></p><a class="text-link" id="preview-original" href="assets/brand/logo-matriz.png" target="_blank" rel="noopener noreferrer">Abrir original <span aria-hidden="true">↗</span><span class="visually-hidden"> em nova aba</span></a></div></dialog>'''
+
 
 def project_screenshots(p):
     if not p.get('image'): return ''
     images=[p]+p.get('gallery',[])
-    return ''.join(f'''<figure class="case-screenshot"><a href="{e(item['image'])}" {preview_attrs({**item,'name':p['name']})} target="_blank" rel="noopener noreferrer" aria-label="Ampliar imagem de {e(p['name'])}">{responsive_image(item,sizes='(max-width: 960px) 90vw, (max-width: 1440px) calc(100vw - 420px), 1000px',priority=i==0)}</a><figcaption>{e(item.get('image_note','Captura real da interface do repositório.'))} <a class="expand-image" {preview_attrs({**item,'name':p['name']})} href="{e(item['image'])}" target="_blank" rel="noopener noreferrer">Ampliar imagem <span aria-hidden="true">↗</span><span class="visually-hidden"> de {e(p['name'])}</span></a></figcaption></figure>''' for i,item in enumerate(images))
+    return ''.join(f'''<figure class="case-screenshot"><a data-preview-group="projeto" href="{e(item['image'])}" {preview_attrs({**item,'name':p['name']})} target="_blank" rel="noopener noreferrer" aria-label="Ampliar imagem de {e(p['name'])}">{responsive_image(item,sizes='(max-width: 960px) 90vw, (max-width: 1440px) calc(100vw - 420px), 1000px',priority=i==0)}</a><figcaption>{e(item.get('image_note','Captura real da interface do repositório.'))} <a class="expand-image" data-preview-group="projeto" {preview_attrs({**item,'name':p['name']})} href="{e(item['image'])}" target="_blank" rel="noopener noreferrer">Ampliar imagem <span aria-hidden="true">↗</span><span class="visually-hidden"> de {e(p['name'])}</span></a></figcaption></figure>''' for i,item in enumerate(images))
 def case_tile(project):
     repo=project['repo']
     is_sheet=repo=='bakery-manager'
@@ -190,20 +207,25 @@ def pricing_sample():
     table=''.join(f'<tr><th scope="row">{name}</th><td>{price(cost)}</td><td data-cost="{cost}">{price(round(cost/.60))}</td></tr>' for name,cost in rows)
     return f'''<div class="price-sample" id="ficha-de-precos"><div class="sheet-head"><strong>Ficha de preços</strong><span>Por unidade</span></div><table><thead><tr><th scope="col">Produto</th><th scope="col">Custo</th><th scope="col">Preço</th></tr></thead><tbody>{table}</tbody></table><div class="sheet-control"><label for="sample-margin">Margem desejada</label><output for="sample-margin">40%</output><input id="sample-margin" type="range" min="10" max="70" step="5" value="40" disabled aria-valuetext="40%"></div></div>'''
 
-def product_preview(product, *, priority=False):
+def product_preview(product, *, priority=False, gallery=False):
     example=next(p for p in PROJECTS if p['repo']==product['example_repo'])
+    caption=product['example_caption']
+    if gallery and product['id']=='sistemas' and example.get('gallery'):
+        example={**example, **example['gallery'][0]}
+        caption='Pata & Companhia · Painel de atendimento'
+    group='data-preview-group="servicos"' if gallery else ''
     if product['id']=='planilhas':
         panel=pricing_sample()
     else:
-        panel=f'''<a class="product-screen" href="{e(example['image'])}" {preview_attrs(example)} target="_blank" rel="noopener noreferrer" aria-label="Ampliar exemplo de {e(product['name'])}"><span class="product-screen-image">{visual(example,sizes='(max-width: 680px) 90vw, 46vw',priority=priority)}</span></a>'''
-    return f'<figure class="product-showcase sample-showcase">{panel}<figcaption>{e(product["example_caption"])}</figcaption></figure>'
+        panel=f'''<a class="product-screen" href="{e(example['image'])}" {preview_attrs(example)} {group} target="_blank" rel="noopener noreferrer" aria-label="Ampliar exemplo de {e(product['name'])}"><span class="product-screen-image">{visual(example,sizes='(max-width: 680px) 90vw, 46vw',priority=priority)}</span></a>'''
+    return f'<figure class="product-showcase sample-showcase">{panel}<figcaption>{e(caption)}</figcaption></figure>'
 
 def product_card(product):
     example=next(p for p in PROJECTS if p['repo']==product['example_repo'])
     labels={'financeiro':'Testar o sistema financeiro', 'sites':'Testar o cardápio', 'sistemas':'Testar o painel do pet shop'}
     demo=external(example['demo'],labels[product['id']],'demo-action') if example.get('demo') else ''
     detail_label='Conhecer as planilhas' if product['id']=='planilhas' else 'Sobre o serviço'
-    return f'''<article class="catalog-product" data-product="{product['id']}" id="produto-{product['id']}" aria-labelledby="title-{product['id']}"><div class="catalog-product-copy"><h3 id="title-{product['id']}"><a href="{product['page']}">{e(product['name'])}</a></h3><p class="catalog-summary">{e(product['summary'])}</p></div>{product_preview(product)}<div class="demo-actions">{demo}<a class="text-link" href="{product['page']}">{detail_label}<span class="visually-hidden"> · {e(product['name'])}</span></a></div></article>'''
+    return f'''<article class="catalog-product" data-product="{product['id']}" id="produto-{product['id']}" aria-labelledby="title-{product['id']}"><div class="catalog-product-copy"><h3 id="title-{product['id']}"><a href="{product['page']}">{e(product['name'])}</a></h3><p class="catalog-summary">{e(product['summary'])}</p></div>{product_preview(product,gallery=True)}<div class="demo-actions">{demo}<a class="text-link" href="{product['page']}">{detail_label}<span class="visually-hidden"> · {e(product['name'])}</span></a></div></article>'''
 
 def proposal_points():
     points=[('O que você recebe','Funcionalidades, formato de entrega e responsabilidades de cada parte.'),('Quanto custa manter','Valor do projeto e eventuais custos de domínio, hospedagem, licenças e manutenção.'),('Prazo e acompanhamento','Etapas de apresentação, validação e entrega, de acordo com o escopo.'),('Suporte, acessos e dados','Orientação de uso, condições de suporte e como ficam os acessos e os dados na entrega.')]
@@ -262,15 +284,25 @@ def traffic_highlight():
 
 
 def campaign_chart():
-    contacts = [6, 12, 8, 14]
-    bars = ''.join(
-        f'<li><strong>{value}</strong><svg aria-hidden="true" width="64" height="{value * 6}" focusable="false"><rect width="100%" height="100%" rx="4"/></svg><span>Semana {week}</span></li>'
-        for week, value in enumerate(contacts, 1)
-    )
-    return f'''<figure class="campaign-chart"><figcaption><span>Exemplo simulado</span><h2>Contatos por semana</h2></figcaption>
-      <ol aria-label="Contatos por semana">{bars}</ol>
-      <div class="campaign-totals"><span><strong>400</strong> cliques no anúncio</span><span><strong>{sum(contacts)}</strong> contatos no mês</span></div>
-    </figure>'''
+    weeks = ['1–7 nov', '8–14 nov', '15–21 nov', '22–28 nov']
+    series = [('contatos', 'Contatos', [6, 12, 8, 14], 16), ('cliques', 'Cliques', [72, 108, 96, 124], 140)]
+    spend = 1000
+    def reais(amount): return 'R$ ' + f'{amount:,.0f}'.replace(',', '.')
+    inputs, metrics, plots = [], [], []
+    for index, (key, label, values, top) in enumerate(series):
+        inputs.append(f'<input type="radio" class="visually-hidden" name="metrica" id="metrica-{key}" aria-controls="serie-{key}"{" checked" if index == 0 else ""}>')
+        metrics.append(f'<label for="metrica-{key}"><span>{label}</span><strong>{sum(values)}</strong></label>')
+        coords = [(50 + i * 100, 100 - 100 * value / top) for i, value in enumerate(values)]
+        line = ' '.join(f'{x},{y:.2f}' for x,y in coords)
+        points = ''.join(f'<circle cx="{x}" cy="{y:.2f}" r="3.6"/>' for x,y in coords)
+        dates = ''.join(f'<li><span>{date}</span><strong>{v} {key}</strong></li>' for date,v in zip(weeks,values))
+        plots.append(f'''<div class="report-series" id="serie-{key}"><div class="report-plot" aria-hidden="true"><div class="report-axis"><span>{top}</span><span>{top//2}</span><span>0</span></div>
+          <svg viewBox="0 -5 400 110" preserveAspectRatio="none" focusable="false"><path class="plot-grid" d="M0 0H400 M0 50H400 M0 100H400"/><polygon points="50,100 {line} 350,100"/><polyline points="{line}"/>{points}</svg></div>
+          <ol class="report-dates" aria-label="{label} por semana">{dates}</ol></div>''')
+    return f'''<figure class="campaign-report" aria-labelledby="report-title"><figcaption><span class="report-period">Novembro · 4 semanas</span><h2 id="report-title">Campanha de pesquisa</h2><p>Reformas residenciais · Rio de Janeiro</p></figcaption>
+      <fieldset class="report-body"><legend class="visually-hidden">Métrica do gráfico</legend>{''.join(inputs)}<div class="report-metrics">{''.join(metrics)}</div>{''.join(plots)}</fieldset>
+      <div class="report-bottom"><div><strong>{reais(spend)}</strong><span>Investimento em mídia</span></div><div><strong>{reais(spend/sum(series[0][2]))}</strong><span>Custo por contato</span></div></div>
+      <p class="report-source">Demonstração com dados simulados</p></figure>'''
 
 def traffic_page():
     scope=[
@@ -301,20 +333,25 @@ def demo_showcase():
         ('caixa', 'Caixa', 'finance-manager', 'Registre um pagamento e veja quanto sobra para o mês.'),
         ('agenda', 'Agenda', 'projeto-petshop', 'Aprove a proposta de um tutor e marque o atendimento.'),
     ]
-    controls, panels = [], []
+    inputs, labels, panels = [], [], []
     for index, (key, label, repo, prompt) in enumerate(choices):
         project = projects[repo]
-        controls.append(f'<input class="visually-hidden demo-radio" type="radio" name="demo-capa" id="escolher-{key}" aria-controls="demo-{key}"{" checked" if index == 0 else ""}><label for="escolher-{key}">{e(label)}</label>')
-        image = responsive_image(project, sizes='(max-width: 800px) 92vw, 47vw', priority=index == 0, eager=True)
-        panels.append(f'''<figure class="demo-panel" id="demo-{key}">
-          <a class="demo-screen" href="{e(project['demo'])}" target="_blank" rel="noopener noreferrer" aria-label="Abrir {e(project['name'])} em nova aba">{image}</a>
-          <figcaption><div><a class="demo-walkthrough" href="{e(project['page'])}#fluxo">{e(project['name'])}<span class="visually-hidden"> · Ver roteiro de teste</span></a><p>{e(prompt)}</p></div>{external(project['demo'],'Testar agora <span aria-hidden="true">↗</span>','demo-open')}</figcaption>
+        inputs.append(f'<input class="visually-hidden demo-radio" type="radio" name="demo-capa" id="escolher-{key}" aria-controls="demo-{key}"{" checked" if index == 0 else ""}>')
+        labels.append(f'<label for="escolher-{key}">{e(label)}</label>')
+        image = responsive_image(project, sizes='(max-width: 780px) 91vw, 49vw', priority=index == 0)
+        panels.append(f'''<figure class="demo-panel" id="demo-{key}"><div class="demo-mat">
+          <a class="demo-screen" data-preview-group="vitrine" href="{e(project['image'])}" {preview_attrs(project)} target="_blank" rel="noopener noreferrer" aria-label="Ampliar a capa de {e(project['name'])}">{image}<span class="demo-enlarge" aria-hidden="true">Ampliar <b>⤢</b></span></a></div>
+          <figcaption><div><a class="demo-walkthrough" href="{e(project['page'])}#fluxo">{e(project['name'])}<span class="visually-hidden"> · Ver roteiro de teste</span></a><p>{e(prompt)}</p></div>{external(project['demo'],'Testar projeto <span aria-hidden="true">↗</span>','demo-open')}</figcaption>
         </figure>''')
-    return f'<fieldset class="demo-showcase"><legend>Escolha uma demonstração</legend>{"".join(controls)}<div class="demo-panels">{"".join(panels)}</div></fieldset>'
+    return f'''<fieldset class="demo-showcase" id="vitrine"><legend class="visually-hidden">Escolha uma demonstração</legend>{''.join(inputs)}
+      <div class="demo-bar"><span>Projetos em demonstração</span><div class="demo-switch">{''.join(labels)}<i aria-hidden="true"></i></div></div>
+      <div class="demo-panels">{''.join(panels)}</div></fieldset>'''
 
 def home():
-    body=f'''<section class="hero container" id="inicio"><div class="hero-layout"><div class="hero-copy"><p class="eyebrow label">Tecnologia para pequenos negócios</p><h1>Seu negócio online.<br><span class="last-word">Sua rotina em ordem.</span></h1><p class="hero-description">Criamos sites para apresentar o que você vende e sistemas para cuidar do caixa, dos clientes e da agenda.</p><div class="actions">{action('prices.html#escolher','Encontrar minha solução',True)}<a class="text-link" href="repertoire.html">Ver todos os projetos</a></div></div>{demo_showcase()}</div></section>
-<section class="section catalog-section" id="produtos"><span id="solucoes"></span><span id="servicos"></span><span id="desafios"></span><span id="projetos"></span><span id="cases"></span><span id="financeiro"></span><span id="repositorios"></span><span id="repertorio"></span><div class="container"><div class="section-top"><h2 id="proof-title">O que a MATRIZ <span class="accent">faz.</span></h2></div><div class="four-products">{''.join(product_card(product) for product in CATALOG)}</div></div></section>
+    body=f'''<section class="studio-hero" id="inicio"><div class="container hero-layout"><div class="studio-intro"><p class="studio-kicker">Tecnologia para pequenos negócios</p>
+<h1>Da vitrine<br><span>ao caixa.</span></h1><p class="studio-lead">Sites para mostrar o que você vende. Sistemas e planilhas para cuidar dos pedidos, da agenda e do dinheiro.</p>
+<div class="actions">{action('index.html#produtos','Ver os serviços',True)}<a class="text-link" href="repertoire.html">Todas as demonstrações <span aria-hidden="true">↗</span></a></div></div>{demo_showcase()}</div></section>
+<section class="section catalog-section" id="produtos"><span id="solucoes"></span><span id="servicos"></span><span id="desafios"></span><span id="projetos"></span><span id="cases"></span><span id="financeiro"></span><span id="repositorios"></span><span id="repertorio"></span><div class="container"><div class="section-top"><h2 id="proof-title">Soluções para <span class="accent">a sua rotina.</span></h2><a class="text-link" href="prices.html#escolher">Comparar serviços <span aria-hidden="true">→</span></a></div><div class="four-products">{''.join(product_card(product) for product in CATALOG)}</div></div></section>
 {traffic_highlight()}
 <section class="section home-close" id="contratacao"><span id="processo"></span><div class="container home-close-layout">
 <div id="sobre"><h2 id="cta-title">Quem vai cuidar<br><span class="accent">do seu projeto?</span></h2><p class="home-owner">{e(STUDIO['name'])}</p><p>Eu cuido do atendimento da MATRIZ. Você me conta o que precisa e recebe uma proposta com entrega, prazo e investimento.</p><div class="actions">{action('contact.html','Pedir proposta',True)}{external(LINKEDIN,'Perfil profissional','text-link')}</div></div>

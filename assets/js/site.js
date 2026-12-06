@@ -40,16 +40,24 @@
   mobile.addEventListener('change', () => setMenu(false));
   const sectionLinks = [...(nav?.querySelectorAll('a[href*="#"]') || [])];
   if (sectionLinks.length && document.querySelector('.page-home')) {
-    const markSection = id => sectionLinks.forEach(link => {
-      if (new URL(link.href, location.href).hash === `#${id}`) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    });
+    const homeLink = nav.querySelector('a[href="index.html"]');
+    const markSection = id => {
+      let inSection = false;
+      sectionLinks.forEach(link => {
+        if (new URL(link.href, location.href).hash === '#' + id) {
+          link.setAttribute('aria-current', 'location');
+          inSection = true;
+        } else link.removeAttribute('aria-current');
+      });
+      if (inSection) homeLink?.removeAttribute('aria-current');
+      else homeLink?.setAttribute('aria-current', 'page');
+    };
     markSection(location.hash.slice(1));
     addEventListener('hashchange', () => markSection(location.hash.slice(1)));
     if ('IntersectionObserver' in window) {
       const sections = new IntersectionObserver(entries => {
         const visible = entries.filter(entry => entry.isIntersecting).sort((a,b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible.length) markSection(visible[0].target.id);
+        markSection(visible.length ? visible[0].target.id : '');
       }, {rootMargin:'-15% 0px -65% 0px'});
       sectionLinks.forEach(link => {
         const section = document.getElementById(new URL(link.href, location.href).hash.slice(1));

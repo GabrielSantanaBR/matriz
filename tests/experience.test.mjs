@@ -31,8 +31,13 @@ const file=name=>readFileSync(new URL(`../assets/js/${name}`,import.meta.url),'u
 
 function previewFixture(supported=true){
   const {document,element}=documentFixture();
-  for(const id of ['preview-dialog','preview-image','preview-title','preview-caption','preview-load-status','preview-original','preview-stage','preview-zoom','preview-close'])element(id);
+  for(const id of ['preview-dialog','preview-image','preview-title','preview-caption','preview-load-status','preview-original','preview-stage','preview-zoom','preview-close','preview-minus','preview-fit','preview-percent','preview-paging','preview-page-count','preview-prev','preview-next'])element(id);
   const dialog=document.getElementById('preview-dialog');
+  const stage=document.getElementById('preview-stage'),image=document.getElementById('preview-image');
+  stage.clientWidth=800;stage.clientHeight=500;
+  stage.getBoundingClientRect=()=>({left:0,top:0,width:800,height:500});
+  image.style={};
+  image.getBoundingClientRect=()=>({left:0,top:0,width:parseFloat(image.style.width)||800,height:500});
   if(supported)dialog.showModal=()=>{dialog.open=true;};
   dialog.close=()=>{dialog.open=false;dialog.emit('close');};
   dialog.getBoundingClientRect=()=>({left:16,top:16,right:1000,bottom:700});
@@ -61,7 +66,15 @@ test('preview opens, zooms, restores focus and leaves a working original link af
   image.naturalWidth=1440;image.naturalHeight=900;await image.emit('load');
   assert.equal(image.hidden,false);assert.equal(zoom.disabled,false);
   await zoom.emit('click');assert.equal(stage.classList.contains('is-zoomed'),true);
-  assert.equal(zoom.getAttribute('aria-pressed'),'true');
+  assert.equal(f.get('preview-percent').textContent,'150%');
+  assert.equal(image.style.width,'1200px');
+  await zoom.emit('click');await zoom.emit('click');
+  assert.equal(zoom.disabled,true);
+  await f.get('preview-minus').emit('click');
+  assert.equal(f.get('preview-percent').textContent,'200%');
+  await f.get('preview-fit').emit('click');
+  assert.equal(stage.classList.contains('is-zoomed'),false);
+  assert.equal(image.style.width,'800px');
   await f.get('preview-close').emit('click');
   assert.equal(f.dialog.open,false);assert.equal(f.document.activeElement,f.link);
   assert.equal(f.document.body.classList.contains('preview-open'),false);
@@ -72,6 +85,19 @@ test('preview opens, zooms, restores focus and leaves a working original link af
   assert.equal(f.get('preview-original').href,f.link.href);
   await f.dialog.emit('click',{target:f.dialog,clientX:2,clientY:2});
   assert.equal(f.dialog.open,false);
+});
+
+test('gallery pages through distinct images and resets zoom between projects', async () => {
+  const f=previewFixture(),other={href:'https://example.com/second.webp',dataset:{previewGroup:'vitrine',previewTitle:'Agenda'}};
+  f.link.dataset.previewGroup='vitrine';
+  f.document.querySelectorAll=()=>[f.link,{...f.link},other];
+  await f.click();
+  assert.equal(f.get('preview-page-count').textContent,'1 de 2');
+  await f.get('preview-next').emit('click');
+  assert.equal(f.get('preview-title').textContent,'Agenda');
+  assert.equal(f.get('preview-percent').textContent,'100%');
+  await f.get('preview-prev').emit('click');
+  assert.equal(f.get('preview-image').src,f.link.href);
 });
 
 test('mobile menu isolates background, cycles focus and restores it on Escape or section navigation',async()=>{

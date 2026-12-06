@@ -1,4 +1,4 @@
-.catalogue-page { max-width: 1500px; padding-bottom: clamp(42px, 6vw, 84px); }
+.catalogue-page { max-width: var(--site-width); padding-bottom: clamp(42px, 6vw, 84px); }
 .catalogue-intro { padding: clamp(24px, 4.5vw, 68px) 0 30px; }
 .catalogue-intro .breadcrumb { margin-bottom: 22px; }
 .catalogue-intro h1 { font-size: clamp(2.6rem, 5.5vw, 5rem); line-height: 1.04; }

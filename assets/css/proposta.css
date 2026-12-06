@@ -161,7 +161,7 @@
   .guide-item summary { min-height: 48px; }
 }
 
-.container.purchase-page { max-width: 1480px; padding-top: clamp(24px, 4vw, 58px); }
+.container.purchase-page { max-width: var(--site-width); padding-top: clamp(24px, 4vw, 58px); }
 .purchase-page > .breadcrumb { margin-bottom: clamp(24px, 4vw, 52px); }
 .purchase-start { display: grid; grid-template-columns: minmax(0,.87fr) minmax(0,1.13fr); align-items: start; gap: clamp(30px,6vw,90px); padding-bottom: clamp(32px,5vw,74px); }
 .purchase-start .page-hero, .purchase-start .guide-layout { margin: 0; padding: 0; border: 0; }
