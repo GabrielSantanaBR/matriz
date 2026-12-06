@@ -132,6 +132,7 @@ test('contact preserves written content, reveals invalid optional fields and exp
 });
 test('failed contact remains editable, explains retry cooldown and redirects only after a confirmed successful retry',async()=>{
   const f=contactFixture(),original=f.form.elements.message.value;
+  f.form.dataset.confirmation='thanks.html?v=current';
   await f.submit();
   assert.equal(f.requests.length,1);assert.equal(f.destinations.length,0);
   assert.equal(f.form.elements.message.value,original);assert.equal(f.button.disabled,false);
@@ -141,7 +142,7 @@ test('failed contact remains editable, explains retry cooldown and redirects onl
   await f.submit();assert.equal(f.requests.length,1);
   assert.match(f.document.getElementById('form-status').textContent,/15 segundos/);
   f.advance(15000);await f.submit();
-  assert.equal(f.requests.length,2);assert.deepEqual(f.destinations,['thanks.html']);
+  assert.equal(f.requests.length,2);assert.deepEqual(f.destinations,['thanks.html?v=current']);
   assert.equal(f.requests[1].payload.Projeto,'Sistema financeiro');
   assert.equal(f.button.disabled,false);
 });

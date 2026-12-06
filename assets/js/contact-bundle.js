@@ -177,7 +177,7 @@ if (form) {
     message('Enviando sua mensagem.','pending');
     try {
       await sendContact(createPayload(fields,form.elements.access_key.value));
-      location.assign('thanks.html');
+      location.assign(form.dataset.confirmation || 'thanks.html');
     } catch (error) {
       if (error.name === 'AbortError') message('O envio demorou mais que o esperado. Seus campos foram preservados. Tente novamente.','error');
       else if (error.message === 'RATE_LIMIT') message('O serviço recebeu muitas tentativas. Aguarde um pouco e tente novamente.','error');
