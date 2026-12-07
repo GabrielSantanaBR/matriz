@@ -111,6 +111,15 @@
       "height": 501,
       "bytes": 72036,
       "sha256": "19c9c617e54cb86b37ac0fc6c3504619fb5a9d9a714b87dd6c582bb4d9916338"
+    },
+    {
+      "file": "assets/brand/trafego-share.png",
+      "source": "assets/brand/logo-matriz.png",
+      "description": "Capa da gestão de tráfego pago com marca oficial e exemplo ilustrativo de anúncio.",
+      "width": 1200,
+      "height": 630,
+      "bytes": 69794,
+      "sha256": "01fb5c5cda81b735e17c246c19fde3e088e8f120972780dc927fb42e2a724514"
     }
   ]
 }

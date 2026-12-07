@@ -130,6 +130,10 @@ function contactFixture({online=true,phone='',search='',message='Preciso de um s
   form.elements.botcheck={checked:false};
   form.dataset.whatsapp='5521999991000';
   const chat=element('proposal-chat');
+  const enquiryLabel=element('enquiry-label');
+  enquiryLabel.textContent='O que você precisa?';
+  enquiryLabel.dataset.trafficCopy='O que quer anunciar e em qual região?';
+  document.querySelectorAll=selector=>selector==='[data-traffic-copy]'?[enquiryLabel]:[];
   for(const id of ['form-status','message-length','contact-interest'])element(id);
   const optional=element('optional');optional.open=false;
   form.elements.phone.closest=selector=>selector==='details'?optional:null;
@@ -178,9 +182,18 @@ test('paid traffic links preselect the enquiry and submit the matching service',
   const f=contactFixture({service:'',message:'',search:'?service=trafego&project=Tr%C3%A1fego%20pago'});
   assert.equal(f.form.elements.service.value,'trafego');
   assert.match(f.form.elements.message.value,/Tenho interesse em Tráfego pago/);
+  assert.match(f.form.elements.message.value,/gestão e a verba/);
+  assert.match(f.document.getElementById('enquiry-label').textContent,/qual região/);
+  f.form.elements.budget.value='R$ 800';
   await f.submit();
   assert.equal(f.requests.length,1);
   assert.equal(f.requests[0].payload.Projeto,'Tráfego pago');
+  assert.match(f.requests[0].payload.Investimento,/R\$ 800 .*verba mensal para anúncios/);
+  await f.chat();
+  assert.match(new URL(f.destinations[0]).searchParams.get('text'),/R\$ 800 .*verba mensal para anúncios/);
+  f.form.elements.service.value='web';
+  await f.form.elements.service.emit('change');
+  assert.equal(f.document.getElementById('enquiry-label').textContent,'O que você precisa?');
 });
 
 test('changing service clears an untouched suggestion and keeps the visitor’s description',async()=>{

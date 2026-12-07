@@ -13,7 +13,8 @@ const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const brand=JSON.parse(await fs.readFile(path.join(root,'docs/brand-provenance.json'),'utf8'));
 if(hash(logo)!==brand.sha256)throw new Error('The supplied logo changed');
 const assets=[];
-const shareOnly=process.argv.includes('--share-only');
+const trafficOnly=process.argv.includes('--traffic-only');
+const shareOnly=trafficOnly||process.argv.includes('--share-only');
 async function record(file,source,description){
  const bytes=await fs.readFile(path.join(root,file)),meta=await sharp(bytes).metadata();
  assets.push({file,source,description,width:meta.width,height:meta.height,bytes:bytes.length,sha256:hash(bytes)});
@@ -42,8 +43,32 @@ const share=Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" he
 <text x="66" y="579" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" fill="#ABB1B8">Quatro produtos. Um próximo passo para o seu negócio.</text>
 </svg>`);
 const shareFile='assets/brand/matriz-share.png';
-await sharp(share).png().toFile(path.join(root,shareFile));
-await record(shareFile,original,'Arte de compartilhamento composta por código, com a logo oficial e mensagem do site.');
+if(!trafficOnly){
+ await sharp(share).png().toFile(path.join(root,shareFile));
+ await record(shareFile,original,'Arte de compartilhamento composta por código, com a logo oficial e mensagem do site.');
+}
+
+const trafficFile='assets/brand/trafego-share.png';
+const trafficArt=Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
+<rect width="1200" height="630" fill="#171713"/>
+<g font-family="DejaVu Sans,Arial,sans-serif">
+  <text x="126" y="105" font-size="31" font-weight="bold" letter-spacing="4" fill="#f6efe6">MATRIZ</text>
+  <text x="64" y="268" font-size="84" font-weight="bold" letter-spacing="-5" fill="#f6efe6">Tráfego pago</text>
+  <text x="64" y="366" font-size="84" font-weight="bold" letter-spacing="-5" fill="#ed884e">no Google.</text>
+  <text x="68" y="500" font-size="27" fill="#e4d9cc">Gestão de campanhas de pesquisa</text>
+  <rect x="693" y="141" width="440" height="345" rx="24" fill="#e9c3a5"/>
+  <text x="725" y="201" font-size="20" fill="#573c27">Exemplo de busca</text>
+  <rect x="721" y="232" width="384" height="57" rx="28" fill="#fff9ee"/>
+  <circle cx="750" cy="258" r="8" fill="none" stroke="#563c28" stroke-width="3"/><path d="m756 265 7 7" stroke="#563c28" stroke-width="3"/>
+  <text x="778" y="267" font-size="19" fill="#34281d">reforma de apartamento no Rio</text>
+  <text x="725" y="343" font-size="19" fill="#62432e">Patrocinado</text>
+  <text x="725" y="397" font-size="36" font-weight="bold" letter-spacing="-1" fill="#4b2a16">Reformas no Rio</text>
+  <text x="726" y="438" font-size="20" fill="#473426">Peça um orçamento para sua obra.</text>
+</g></svg>`);
+const mark=await sharp(logo).trim().resize({height:62}).png().toBuffer();
+await sharp(trafficArt).composite([{input:mark,left:65,top:56}]).png().toFile(path.join(root,trafficFile));
+await record(trafficFile,original,'Capa da gestão de tráfego pago com marca oficial e exemplo ilustrativo de anúncio.');
+
 for(const name of (shareOnly?[]:['finance-manager-anon','nossas-delicias','pata-companhia'])){
  const source=`assets/previews/${name}.webp`,meta=await sharp(path.join(root,source)).metadata();
  for(const width of [480,960]){
@@ -54,6 +79,11 @@ for(const name of (shareOnly?[]:['finance-manager-anon','nossas-delicias','pata-
   await record(file,source,'Prévia responsiva redimensionada com codificação lossless; original preservado.');
  }
 }
-if(shareOnly){const previous=JSON.parse(await fs.readFile(path.join(root,'docs/site-asset-provenance.json'),'utf8'));const updated=assets[0];assets.splice(0,assets.length,...previous.assets.map(a=>a.file===updated.file?updated:a));}
+if(shareOnly){
+ const previous=JSON.parse(await fs.readFile(path.join(root,'docs/site-asset-provenance.json'),'utf8'));
+ const entries=new Map(previous.assets.map(item=>[item.file,item]));
+ for(const item of assets)entries.set(item.file,item);
+ assets.splice(0,assets.length,...entries.values());
+}
 await fs.writeFile(path.join(root,'docs/site-asset-provenance.json'),JSON.stringify({builder:'scripts/site-assets.mjs',originalLogo:original,originalLogoSha256:hash(logo),method:'Redimensionamento e codificação lossless. Arte social nativa composta com a logo original, sem geração por IA.',assets},null,2)+'\n');
 console.log(JSON.stringify({assets:assets.map(({file,bytes,width,height})=>({file,bytes,width,height})),logoUnchanged:true}));

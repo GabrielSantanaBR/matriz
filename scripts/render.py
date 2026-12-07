@@ -69,7 +69,7 @@ def project_context(project):
     return f'<dl class="example-context"><div><dt>Para quem</dt><dd>{e(context["audience"])}</dd></div><div><dt>Na rotina</dt><dd>{e(context["routine"])}</dd></div></dl>'
 
 def nav(active):
-    links=[('index.html','Início'),('index.html#produtos','Serviços'),(TRAFFIC['page'],TRAFFIC['name']),('repertoire.html','Demonstrações'),('prices.html','Como contratar')]
+    links=[('index.html','Início'),(TRAFFIC['page'],TRAFFIC['name']),('index.html#produtos','Sites e sistemas'),('repertoire.html','Demonstrações'),('prices.html','Como contratar')]
     section=active
     if active in {p['page'] for p in CATALOG}:
         section='index.html#produtos'
@@ -77,17 +77,24 @@ def nav(active):
         section='repertoire.html'
     def navlink(url, label):
         state=(' aria-current="page"' if active==url else ' aria-current="location"') if section==url else ''
-        return f'<a href="{url}"{state}>{label}</a>'
+        mark='<span class="search-mark" aria-hidden="true"></span>' if url==TRAFFIC['page'] else ''
+        return f'<a href="{url}"{state}>{mark}{label}</a>'
     navlinks=''.join(navlink(url,label) for url,label in links)
     contact_state=' aria-current="page"' if active=='contact.html' else ''
+    request=e(product_contact(TRAFFIC)) if active==TRAFFIC['page'] else 'contact.html'
     return f'''<a class="skip-link" href="#main-content">Pular para o conteúdo</a>
 <header class="site-header"><div class="container header-inner">{brand()}
 <button class="menu-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Abrir menu"><span>Menu</span><i aria-hidden="true"></i></button>
-<nav class="main-nav" id="main-nav" aria-label="Navegação principal">{navlinks}<a class="mobile-contact" href="contact.html"{contact_state}>Pedir proposta</a></nav>
-<a class="button header-cta" href="contact.html"{contact_state}>Pedir proposta</a></div></header>'''
-def footer():
-    products=''.join(f'<a href="{p["page"]}">{e(p["name"])}</a>' for p in CATALOG)+f'<a href="{TRAFFIC["page"]}">Tráfego pago</a>'
-    return f'<footer class="site-footer"><div class="container"><div class="footer-top"><div class="footer-brand">{brand()}<p>Sites, sistemas, planilhas e anúncios.<br>Para quem cuida do próprio negócio.</p></div><div class="footer-links"><p class="label">Produtos e serviços</p>{products}</div><div class="footer-links"><p class="label">Conte com a MATRIZ</p><a href="prices.html">Como contratar</a><a href="repertoire.html">Abrir demonstrações</a><a href="index.html#sobre">Quem faz a MATRIZ</a><a href="contact.html">Pedir proposta</a>{external(whatsapp_url(),"WhatsApp ↗") if whatsapp_url() else ""}{external(LINKEDIN,"Gabriel Santana · LinkedIn ↗")}</div></div><div class="footer-bottom"><span>© <span id="year" data-year>2026</span> MATRIZ. Tecnologia aplicada.</span><nav class="footer-legal" aria-label="Informações legais"><a href="privacy.html">Privacidade</a><a href="security.html">Segurança</a></nav></div></div></footer>'
+<nav class="main-nav" id="main-nav" aria-label="Navegação principal">{navlinks}<a class="mobile-contact" href="{request}"{contact_state}>Pedir proposta</a></nav>
+<a class="button header-cta" href="{request}"{contact_state}>Pedir proposta</a></div></header>'''
+def footer(active):
+    products=''.join(f'<a href="{p["page"]}">{e(p["name"])}</a>' for p in CATALOG)
+    advertising=TRAFFIC if active==TRAFFIC['page'] else None
+    request=e(product_contact(advertising)) if advertising else 'contact.html'
+    chat=whatsapp_url(advertising)
+    return f'''<footer class="site-footer"><div class="container"><div class="footer-top"><div class="footer-brand">{brand()}<p>Publicidade no Google e soluções digitais para pequenos negócios.</p></div>
+      <div class="footer-links"><p class="label">Publicidade</p><a href="{TRAFFIC['page']}">Tráfego pago no Google</a><p class="label footer-subgroup">Produtos digitais</p>{products}</div>
+      <div class="footer-links"><p class="label">Conte com a MATRIZ</p><a href="prices.html">Como contratar</a><a href="repertoire.html">Abrir demonstrações</a><a href="index.html#sobre">Quem faz a MATRIZ</a><a href="{request}">Pedir proposta</a>{external(chat,"WhatsApp ↗") if chat else ""}{external(LINKEDIN,"Gabriel Santana · LinkedIn ↗")}</div></div><div class="footer-bottom"><span>© <span id="year" data-year>2026</span> MATRIZ. Tecnologia aplicada.</span><nav class="footer-legal" aria-label="Informações legais"><a href="privacy.html">Privacidade</a><a href="security.html">Segurança</a></nav></div></div></footer>'''
 def write_page(path,title,description,body,*,noindex=False,contact=False,showcase=None):
     url=BASE+('' if path=='index.html' else path)
     csp="default-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'none'; font-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src "+("https://api.web3forms.com" if contact else "'none'")+"; form-action "+("https://api.web3forms.com" if contact else "'none'")+"; upgrade-insecure-requests"
@@ -95,15 +102,20 @@ def write_page(path,title,description,body,*,noindex=False,contact=False,showcas
     share_width, share_height = (showcase['image_width'], showcase['image_height']) if showcase else (1200, 630)
     brand_alt = "MATRIZ — Seu negócio. Próximo nível. Sistema financeiro, sites, sistemas para negócios e planilhas de controle."
     share_alt = e(showcase['image_alt']) if showcase else brand_alt
+    if path==TRAFFIC['page']:
+        share_url=BASE+'assets/brand/trafego-share.png'
+        share_alt='MATRIZ — Tráfego pago no Google. Gestão de campanhas de pesquisa.'
     html=f'''<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="{csp}"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#0A0B0D"><meta name="color-scheme" content="dark"><meta name="robots" content="{'noindex,follow' if noindex else 'index,follow'}"><title>{e(title)}</title><meta name="description" content="{e(description)}"><link rel="canonical" href="{url}">
 <meta property="og:locale" content="pt_BR"><meta property="og:type" content="website"><meta property="og:site_name" content="MATRIZ"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{share_url}"><meta property="og:image:width" content="{share_width}"><meta property="og:image:height" content="{share_height}"><meta property="og:image:alt" content="{share_alt}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(description)}"><meta name="twitter:image" content="{share_url}">
-<meta name="twitter:image:alt" content="{share_alt if showcase else 'MATRIZ — Sistema financeiro, sites, sistemas para negócios e planilhas de controle.'}"><link rel="icon" href="assets/brand/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/brand/icon-180.png" sizes="180x180"><link rel="preload" href="assets/fonts/space-grotesk-600.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin><link rel="manifest" href="site.webmanifest"><link rel="stylesheet" href="{asset("assets/css/matriz.css")}"><script src="{asset("assets/js/site.js")}" defer></script>{f'<script src="{asset("assets/js/contact-bundle.js")}" defer></script>' if contact else ''}{f'<script src="{asset("assets/js/preview.js")}" defer></script>' if "data-preview" in body else ""}</head>
-<body class="page-{'home' if path == 'index.html' else path.removesuffix('.html')}" itemscope itemtype="https://schema.org/Organization"><meta itemprop="url" content="{BASE}">{nav(path)}<main id="main-content" tabindex="-1">{body}</main>{footer()}{preview_dialog() if "data-preview" in body else ""}</body></html>'''
+<meta name="twitter:image:alt" content="{share_alt}"><link rel="icon" href="assets/brand/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/brand/icon-180.png" sizes="180x180"><link rel="preload" href="assets/fonts/space-grotesk-600.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin><link rel="manifest" href="site.webmanifest"><link rel="stylesheet" href="{asset("assets/css/matriz.css")}"><script src="{asset("assets/js/site.js")}" defer></script>{f'<script src="{asset("assets/js/contact-bundle.js")}" defer></script>' if contact else ''}{f'<script src="{asset("assets/js/preview.js")}" defer></script>' if "data-preview" in body else ""}</head>
+<body class="page-{'home' if path == 'index.html' else path.removesuffix('.html')}" itemscope itemtype="https://schema.org/Organization"><meta itemprop="url" content="{BASE}">{nav(path)}<main id="main-content" tabindex="-1">{body}</main>{footer(path)}{preview_dialog() if "data-preview" in body else ""}</body></html>'''
     if showcase:
         html=html.replace('</head>',f'<link rel="stylesheet" href="{asset("assets/css/case-demo.css")}"><script src="{asset("assets/js/case-demo.js")}" defer></script></head>')
     if path=='index.html':
         html=html.replace('</head>',f'<link rel="stylesheet" href="{asset("assets/css/capa.css")}"></head>')
+    if path==TRAFFIC['page']:
+        html=html.replace('</head>',f'<link rel="stylesheet" href="{asset("assets/css/trafego.css")}"></head>')
     if 'class="product-showcase sample-showcase"' in body:
         html=html.replace('</head>',f'<link rel="stylesheet" href="{asset("assets/css/mostruario.css")}"></head>')
     if 'class="price-sample"' in body:
@@ -233,7 +245,7 @@ def proposal_points():
 
 def faq():
     items=[
-        ('Como é definido o valor?','O orçamento depende do que você precisa. A proposta separa o valor do projeto dos custos recorrentes, como domínio, hospedagem e manutenção.'),
+        ('Como é definido o valor?','Para anúncios, a proposta separa a gestão mensal da verba paga ao Google. Para sites e sistemas, ela detalha a criação e os custos recorrentes, como hospedagem e manutenção.'),
         ('Os exemplos já estão prontos para usar?','Eles mostram projetos e demonstrações em diferentes estágios, identificados em cada página. A entrega para o seu negócio é definida na proposta.'),
         ('Como funciona o suporte depois da entrega?','As condições de suporte, orientação de uso e manutenção ficam registradas na proposta. Novas funcionalidades são combinadas à parte.')
     ]
@@ -268,19 +280,35 @@ def portfolio_page():
     </div>{cta()}'''
     write_page('repertoire.html','Demonstrações para testar — MATRIZ','Encontre e teste exemplos de caixa, agenda, catálogo, precificação e campanhas do Google Ads.',body)
 
-def traffic_request(label='Pedir proposta de tráfego pago', *, primary=True):
-    return f'<a class="button {"primary" if primary else "secondary"}" href="{product_contact(TRAFFIC)}">{e(label)}</a>'
+def traffic_request(label='Pedir proposta de tráfego pago'):
+    return action(product_contact(TRAFFIC), label, True)
 
 def traffic_highlight():
-    return f'''<section class="section traffic-highlight" id="trafego-pago" aria-labelledby="traffic-title"><div class="container traffic-highlight-layout">
-      <div><p class="eyebrow label">Tráfego pago · Google Ads</p><h2 id="traffic-title">Seu negócio<br><span class="accent">na busca do Google.</span></h2>
-      <p class="traffic-intro">Quando alguém procura um serviço na sua região, seu anúncio pode aparecer nessa busca. Acompanhamos quais pesquisas levam a pedidos de orçamento.</p>
-      <div class="actions"><a class="button primary" href="{TRAFFIC['page']}">Conhecer o tráfego pago</a></div></div>
-      <figure class="search-example"><figcaption>Exemplo de anúncio na pesquisa</figcaption>
-        <div class="search-example-query"><i aria-hidden="true"></i><span>reforma de apartamento no Rio</span></div>
-        <div class="search-example-ad"><small>Patrocinado</small><strong>Reforma de apartamentos no Rio</strong><p>Veja os serviços de pintura e acabamento e peça um orçamento para o seu apartamento.</p></div>
-        <a href="assets/demos/trafego/" class="search-example-link">Simular uma campanha <span aria-hidden="true">→</span></a>
-      </figure></div></section>'''
+    return f'''<section class="traffic-door" id="trafego-pago" aria-labelledby="traffic-title"><div class="container">
+      <div><p class="channel-label"><span class="search-mark" aria-hidden="true"></span>Publicidade no Google</p><h2 id="traffic-title">Tráfego pago<span aria-hidden="true">.</span></h2></div>
+      <div class="traffic-door-copy"><p>Seu próximo pedido de orçamento pode começar com uma busca. A MATRIZ prepara os anúncios e acompanha quais pesquisas trazem contatos.</p><a href="{TRAFFIC['page']}">Conhecer a gestão de anúncios</a></div>
+    </div></section>'''
+
+
+def search_journey():
+    return '''<fieldset class="search-journey">
+      <legend class="visually-hidden">Explore as etapas do exemplo de anúncio</legend>
+      <p class="journey-context">Exemplo ilustrativo · Reformas no Rio</p><h2>O caminho de um pedido</h2>
+      <input class="visually-hidden" type="radio" id="etapa-busca" name="exemplo-anuncio" aria-controls="na-busca">
+      <input class="visually-hidden" type="radio" id="etapa-anuncio" name="exemplo-anuncio" aria-controls="no-anuncio" checked>
+      <input class="visually-hidden" type="radio" id="etapa-pedido" name="exemplo-anuncio" aria-controls="no-pedido">
+      <div class="journey-switch"><label for="etapa-busca">Busca</label><label for="etapa-anuncio">Anúncio</label><label for="etapa-pedido">Pedido</label></div>
+      <div class="journey-frames">
+        <section class="journey-frame" id="na-busca" aria-labelledby="busca-titulo"><h3 id="busca-titulo">O que a pessoa pesquisa</h3>
+          <p class="journey-query"><span class="search-mark" aria-hidden="true"></span>reforma de apartamento no Rio</p>
+          <p class="journey-explanation">Se a empresa atende nessa região, podemos escolher buscas como essa para exibir o anúncio.</p></section>
+        <section class="journey-frame" id="no-anuncio" aria-labelledby="anuncio-titulo"><h3 id="anuncio-titulo">Patrocinado</h3>
+          <p class="journey-headline">Reforma de apartamentos no Rio</p><p class="journey-ad-text">Pintura e acabamento para o seu apartamento. Conheça os serviços e peça um orçamento.</p>
+          <p class="journey-explanation">Um clique leva à página da empresa, onde a pessoa pode pedir o orçamento.</p></section>
+        <section class="journey-frame" id="no-pedido" aria-labelledby="pedido-titulo"><h3 id="pedido-titulo">O pedido na página da empresa</h3>
+          <p class="journey-request"><strong>Formulário enviado</strong><span>Pintura de apartamento · Tijuca, RJ</span></p>
+          <p class="journey-explanation">O envio conta como um pedido no relatório. A equipe da empresa recebe a solicitação e conversa com o cliente.</p></section>
+      </div></fieldset>'''
 
 
 def campaign_chart():
@@ -299,32 +327,57 @@ def campaign_chart():
         plots.append(f'''<div class="report-series" id="serie-{key}"><div class="report-plot" aria-hidden="true"><div class="report-axis"><span>{top}</span><span>{top//2}</span><span>0</span></div>
           <svg viewBox="0 -5 400 110" preserveAspectRatio="none" focusable="false"><path class="plot-grid" d="M0 0H400 M0 50H400 M0 100H400"/><polygon points="50,100 {line} 350,100"/><polyline points="{line}"/>{points}</svg></div>
           <ol class="report-dates" aria-label="{label} por semana">{dates}</ol></div>''')
-    return f'''<figure class="campaign-report" aria-labelledby="report-title"><figcaption><span class="report-period">Novembro · 4 semanas</span><h2 id="report-title">Campanha de pesquisa</h2><p>Reformas residenciais · Rio de Janeiro</p></figcaption>
+    return f'''<figure class="campaign-report" aria-labelledby="report-title"><figcaption><span class="report-period">Exemplo simulado · Novembro</span><h3 id="report-title">Campanha de pesquisa</h3><p>Reformas residenciais · Rio de Janeiro</p></figcaption>
       <fieldset class="report-body"><legend class="visually-hidden">Métrica do gráfico</legend>{''.join(inputs)}<div class="report-metrics">{''.join(metrics)}</div>{''.join(plots)}</fieldset>
       <div class="report-bottom"><div><strong>{reais(spend)}</strong><span>Investimento em mídia</span></div><div><strong>{reais(spend/sum(series[0][2]))}</strong><span>Custo por contato</span></div></div>
-      <p class="report-source">Demonstração com dados simulados</p></figure>'''
+      </figure>'''
 
 def traffic_page():
-    scope=[
-        ('Campanhas de pesquisa','Até duas campanhas no Google Ads, com anúncios de texto, escolha de palavras-chave e segmentação para a região do seu negócio.'),
-        ('Ajustes semanais','Configuramos as ações a medir, como formulários e cliques no WhatsApp. Revisamos buscas, anúncios e orçamento a cada semana.'),
-        ('Relatório mensal','Você acompanha o investimento, as ações medidas e o custo por ação, com os ajustes propostos para o próximo período.')
+    stages = [
+        ('Antes de anunciar', 'Você aprova o plano', 'Você conta qual serviço quer divulgar, onde atende e quanto pretende investir. Combinamos a região, a página que receberá os cliques e o que vamos medir.'),
+        ('Na implantação', 'Montamos as campanhas', 'Criamos até duas campanhas de pesquisa, escolhemos as palavras-chave e escrevemos os anúncios. Configuramos a medição e ativamos as campanhas após a sua aprovação.'),
+        ('Toda semana', 'Ajustamos o que está no ar', 'Conferimos as pesquisas que acionaram os anúncios, excluímos termos irrelevantes e ajustamos textos e distribuição da verba. Por exemplo, uma empresa de reformas pode excluir buscas por cursos de pintura.'),
+        ('Todo mês', 'Você recebe os resultados', 'Entregamos os gastos, os cliques, os contatos medidos e o custo por contato. Explicamos o que mudou e quais ajustes propomos para o próximo mês.')
     ]
-    scope_html=''.join(f'<article><h3>{e(title)}</h3><p>{e(text)}</p></article>' for title,text in scope)
+    timeline=''.join(f'<li><p class="stage-when">{e(when)}</p><div><h3>{e(title)}</h3><p>{e(detail)}</p></div></li>' for when,title,detail in stages)
     questions=[
-        ('Preciso contratar um site junto?','Podemos avaliar seu site atual. Criação de sites ou páginas de campanha, SEO, painéis e automações são serviços adicionais, orçados separadamente.'),
-        ('Inclui posts ou gestão de redes sociais?','Não. O serviço cobre campanhas de pesquisa no Google Ads, incluindo a redação dos anúncios de texto. Não inclui posts, fotos, vídeos, gestão de redes sociais ou alterações extensas no site.'),
-        ('Há garantia de vendas ou de primeiro lugar no Google?','Não garantimos posição, volume de contatos ou vendas. O resultado depende da concorrência, da verba, da oferta, da página e do atendimento. Anúncios pagos e posicionamento orgânico são trabalhos diferentes.'),
-        ('O que é uma ação medida?','Definimos antes de começar: um formulário enviado ou um clique para abrir o WhatsApp, por exemplo. Um clique no WhatsApp não confirma conversa ou venda. O relatório deixa claro o que foi medido.')
+        ('Posso anunciar usando meu site atual?','Sim. A gestão de anúncios é um serviço independente. Avaliamos a página que você já usa para receber pedidos. Se precisar de uma página nova, você decide se quer uma proposta à parte.'),
+        ('A gestão inclui redes sociais?','O serviço é dedicado aos anúncios de texto na pesquisa do Google. Publicações, vídeos e gestão de perfis em redes sociais ficam fora desse escopo.'),
+        ('Um clique no WhatsApp conta como venda?','O clique indica que alguém abriu o WhatsApp. Registramos essa ação quando ela for a medida combinada. Para saber quantas conversas viraram vendas, usamos o retorno da sua equipe.'),
+        ('Meu anúncio vai aparecer sempre em primeiro?','A posição varia conforme a busca e a concorrência. Acompanhamos os resultados da campanha, e o volume de pedidos também depende da verba, da oferta e do atendimento.')
     ]
     questions_html=''.join(f'<details class="faq-item"><summary>{e(q)}<span aria-hidden="true"></span></summary><p>{e(a)}</p></details>' for q,a in questions)
-    body=f'''<div class="container traffic-page">
-<section class="page-hero traffic-hero"><nav class="breadcrumb" aria-label="Caminho de navegação"><a href="index.html">MATRIZ</a><span>/</span><span>Tráfego pago</span></nav><div class="traffic-hero-layout"><div><p class="eyebrow label">Gestão de anúncios</p><h1>Tráfego pago<br><span class="accent">no Google Ads.</span></h1><p class="traffic-lead">Anúncios de pesquisa para quem procura seus serviços na sua região.</p><div class="actions">{traffic_request()}<a class="text-link" href="assets/demos/trafego/">Simular uma campanha</a></div><p class="traffic-note">Gestão mensal sob proposta. Verba de anúncios à parte.</p></div>{campaign_chart()}</div></section>
-<section class="case-section" id="gestao"><div class="section-top"><h2>O que a<br><span class="accent">gestão inclui.</span></h2></div><div class="traffic-scope-grid">{scope_html}</div></section>
-<section class="case-section traffic-investment" id="investimento"><div><h2>Gestão e anúncios:<br><span class="accent">valores separados.</span></h2><p>A proposta define a mensalidade e a verba de mídia. Seu negócio mantém o acesso à própria conta de anúncios.</p></div><dl class="traffic-costs"><div><dt>Gestão mensal</dt><dd>É o valor pelo trabalho da MATRIZ, definido na proposta.</dd></div><div><dt>Verba de anúncios</dt><dd>É o valor para veicular as campanhas, pago diretamente ao Google.</dd></div><div><dt>Implantação e adicionais</dt><dd>Configurações iniciais ou serviços extras têm seus valores discriminados quando necessários.</dd></div></dl></section>
-<section class="case-section faq-layout" id="duvidas-trafego"><div><h2>Antes de<br><span class="accent">contratar.</span></h2></div><div class="faq-list">{questions_html}</div></section>
-</div>{cta(TRAFFIC)}'''
-    write_page(TRAFFIC['page'],'Tráfego pago e gestão de Google Ads — MATRIZ','Gestão de tráfego pago no Google Ads: campanhas de pesquisa, segmentação por região, otimizações semanais e relatório mensal. Verba de mídia separada.',body)
+    body=f'''<div class="traffic-page ads-landing">
+      <header class="ads-hero"><div class="container">
+        <nav class="breadcrumb" aria-label="Caminho de navegação"><a href="index.html">MATRIZ</a><span>/</span><span>Tráfego pago</span></nav>
+        <div class="ads-hero-grid"><div class="ads-intro"><p class="ads-kicker"><span class="search-mark" aria-hidden="true"></span>Gestão de Google Ads</p>
+          <h1>Tráfego pago<br><em>no Google.</em></h1>
+          <p class="ads-lead">Anunciamos seus serviços para quem já procura por eles na sua região. A MATRIZ escreve os anúncios, acompanha a verba e mostra quais buscas geram pedidos de orçamento.</p>
+          <div class="ads-actions">{traffic_request()}<a class="ads-link" href="#gestao">Ver o que está incluído</a></div>
+          <p class="ads-independence">Você pode contratar só a gestão e usar a página que já tem.</p>
+        </div>{search_journey()}</div>
+      </div></header>
+      <section class="ads-process" id="gestao" aria-labelledby="gestao-titulo"><div class="container ads-split">
+        <div class="ads-section-heading"><p class="ads-kicker">O serviço na prática</p><h2 id="gestao-titulo">O que fazemos pela sua campanha.</h2>
+          <p>Você aprova o objetivo e a verba. A MATRIZ cuida da operação e presta contas a cada mês.</p></div>
+        <ol class="ads-timeline">{timeline}</ol>
+      </div></section>
+      <section class="ads-results" id="relatorio" aria-labelledby="relatorio-titulo"><div class="container ads-split">
+        <div class="ads-section-heading"><p class="ads-kicker">Relatório mensal</p><h2 id="relatorio-titulo">Quanto custou cada pedido?</h2>
+          <p>Neste exemplo, contamos cada formulário de orçamento enviado como um contato. Alterne entre cliques e contatos para ver quantos cliques no anúncio se transformaram em pedidos.</p>
+          <a class="ads-link" href="assets/demos/trafego/">Simular minha verba</a></div>{campaign_chart()}
+      </div></section>
+      <section class="ads-invest" id="investimento" aria-labelledby="investimento-titulo"><div class="container ads-split">
+        <div class="ads-section-heading"><p class="ads-kicker">Investimento</p><h2 id="investimento-titulo">O que você paga e para quem.</h2>
+          <p>Você escolhe a verba e mantém o acesso à sua conta de anúncios. Se houver custo de implantação, ele aparece à parte na proposta.</p></div>
+        <dl class="ads-pricing"><div><dt>Gestão mensal <span>À MATRIZ</span></dt><dd>Cobre o planejamento, a criação dos anúncios, os ajustes semanais e o relatório. O valor é definido na proposta.</dd></div>
+          <div><dt>Verba dos anúncios <span>Ao Google</span></dt><dd>É o dinheiro destinado à exibição dos anúncios. Você paga diretamente ao Google e acompanha esse gasto na sua conta.</dd></div></dl>
+      </div></section>
+      <section class="ads-faq" id="duvidas-trafego" aria-labelledby="duvidas-titulo"><div class="container ads-split"><div class="ads-section-heading"><h2 id="duvidas-titulo">Antes de anunciar.</h2></div><div class="faq-list">{questions_html}</div></div></section>
+      <section class="ads-enquiry" aria-labelledby="cta-title"><div class="container"><div><h2 id="cta-title">Vamos planejar sua campanha?</h2><p>Conte qual serviço quer anunciar e em quais cidades ou bairros você atende.</p></div><div class="ads-actions">{traffic_request('Quero uma proposta')}{direct_contact(TRAFFIC)}</div></div></section>
+    </div>'''
+    write_page(TRAFFIC['page'],'Tráfego pago no Google Ads para negócios locais — MATRIZ','Gestão de anúncios na pesquisa do Google. Veja como a MATRIZ planeja sua campanha, acompanha a verba toda semana e apresenta os contatos recebidos no mês.',body)
+
 
 def demo_showcase():
     projects = {p['repo']: p for p in PROJECTS}
@@ -344,15 +397,15 @@ def demo_showcase():
           <figcaption><div><a class="demo-walkthrough" href="{e(project['page'])}#fluxo">{e(project['name'])}<span class="visually-hidden"> · Ver roteiro de teste</span></a><p>{e(prompt)}</p></div>{external(project['demo'],'Testar projeto <span aria-hidden="true">↗</span>','demo-open')}</figcaption>
         </figure>''')
     return f'''<fieldset class="demo-showcase" id="vitrine"><legend class="visually-hidden">Escolha uma demonstração</legend>{''.join(inputs)}
-      <div class="demo-bar"><span>Projetos em demonstração</span><div class="demo-switch">{''.join(labels)}<i aria-hidden="true"></i></div></div>
+      <div class="demo-bar"><a class="showcase-index" href="repertoire.html">Projetos em demonstração</a><div class="demo-switch">{''.join(labels)}<i aria-hidden="true"></i></div></div>
       <div class="demo-panels">{''.join(panels)}</div></fieldset>'''
 
 def home():
-    body=f'''<section class="studio-hero" id="inicio"><div class="container hero-layout"><div class="studio-intro"><p class="studio-kicker">Tecnologia para pequenos negócios</p>
-<h1>Da vitrine<br><span>ao caixa.</span></h1><p class="studio-lead">Sites para mostrar o que você vende. Sistemas e planilhas para cuidar dos pedidos, da agenda e do dinheiro.</p>
-<div class="actions">{action('index.html#produtos','Ver os serviços',True)}<a class="text-link" href="repertoire.html">Todas as demonstrações <span aria-hidden="true">↗</span></a></div></div>{demo_showcase()}</div></section>
-<section class="section catalog-section" id="produtos"><span id="solucoes"></span><span id="servicos"></span><span id="desafios"></span><span id="projetos"></span><span id="cases"></span><span id="financeiro"></span><span id="repositorios"></span><span id="repertorio"></span><div class="container"><div class="section-top"><h2 id="proof-title">Soluções para <span class="accent">a sua rotina.</span></h2><a class="text-link" href="prices.html#escolher">Comparar serviços <span aria-hidden="true">→</span></a></div><div class="four-products">{''.join(product_card(product) for product in CATALOG)}</div></div></section>
+    body=f'''<section class="studio-hero" id="inicio"><div class="container hero-layout"><div class="studio-intro"><p class="studio-kicker">MATRIZ para pequenos negócios</p>
+<h1>Da vitrine<br><span>ao caixa.</span></h1><p class="studio-lead">Anúncios no Google para atrair pedidos de orçamento. Sites, sistemas e planilhas para cuidar da rotina do negócio.</p>
+<div class="actions">{action(TRAFFIC['page'],'Quero anunciar no Google',True)}<a class="text-link" href="#produtos">Ver sites e sistemas</a></div></div>{demo_showcase()}</div></section>
 {traffic_highlight()}
+<section class="section catalog-section" id="produtos"><span id="solucoes"></span><span id="servicos"></span><span id="desafios"></span><span id="projetos"></span><span id="cases"></span><span id="financeiro"></span><span id="repositorios"></span><span id="repertorio"></span><div class="container"><div class="section-top"><h2 id="proof-title">Soluções para <span class="accent">a sua rotina.</span></h2><a class="text-link" href="prices.html#escolher">Comparar serviços <span aria-hidden="true">→</span></a></div><div class="four-products">{''.join(product_card(product) for product in CATALOG)}</div></div></section>
 <section class="section home-close" id="contratacao"><span id="processo"></span><div class="container home-close-layout">
 <div id="sobre"><h2 id="cta-title">Quem vai cuidar<br><span class="accent">do seu projeto?</span></h2><p class="home-owner">{e(STUDIO['name'])}</p><p>Eu cuido do atendimento da MATRIZ. Você me conta o que precisa e recebe uma proposta com entrega, prazo e investimento.</p><div class="actions">{action('contact.html','Pedir proposta',True)}{external(LINKEDIN,'Perfil profissional','text-link')}</div></div>
 <div id="duvidas"><h2>Dúvidas frequentes</h2>{faq()}<a class="text-link" href="prices.html">Ver as etapas da contratação</a></div>
@@ -364,14 +417,13 @@ def product_pages():
         scope=''.join(f'<li>{e(item)}</li>' for item in product['scope'])
         benefits=''.join(f'''<li><div><h3>{e(b['title'])}</h3><p>{e(b['text'])}</p></div></li>''' for b in product['benefits'])
         examples=''.join(f'''<article class="product-example"><a class="product-example-visual" href="{p['page']}" aria-label="Conhecer o exemplo {e(p['name'])}">{visual(p,sizes='(max-width: 680px) calc(100vw - 48px), (max-width: 960px) 45vw, 40vw')}</a><div class="product-example-copy"><p class="label">{e(p.get('display_status',p['status']))}</p><h3><a href="{p['page']}">{e(p['name'])}</a></h3><p>{e(p.get('client_summary',p['summary']))}</p>{project_context(p)}<div class="demo-actions">{external(p['demo'],e(p['demo_label']),'demo-action') if p.get('demo') else ''}<a class="text-link" href="{p['page']}">Ver detalhes<span class="visually-hidden"> de {e(p['name'])}</span></a></div></div></article>''' for repo in product['examples'] for p in PROJECTS if p['repo']==repo)
-        related='<p class="product-related">Quer divulgar seu site? <a href="trafego-pago.html">Conheça o tráfego pago.</a></p>' if product['id']=='sites' else ''
         alternative=''
         if product['id']=='financeiro': alternative='<p class="product-alternative">Precisa de um controle individual mais direto? Conheça também as <a href="planilhas-de-controle.html">planilhas de controle</a>.</p>'
         body=f'''<div class="product-detail" data-product="{product['id']}"><div class="container">
 <section class="page-hero product-page-hero"><nav class="breadcrumb" aria-label="Caminho de navegação"><a href="index.html">MATRIZ</a><span>/</span><a href="index.html#produtos">Produtos</a><span>/</span><span>{e(product['name'])}</span></nav><div class="product-hero-layout"><div class="product-hero-copy"><h1>{e(product['name'])}</h1><p class="product-promise">{e(product['headline'])}</p><p class="product-lead">{e(product['summary'])}</p><div class="actions">{action(product_contact(product),'Pedir proposta',True)}<a class="text-link" href="#exemplos">Ver exemplos <span aria-hidden="true">↓</span></a></div></div>{product_preview(product,priority=True)}</div></section>
 <section class="case-section product-overview"><div class="product-fit-copy"><h2>Para quem<br><span class="accent">é a solução.</span></h2><p>{e(product['fit'])}</p>{alternative}</div><div><ul class="product-benefits">{benefits}</ul></div></section>
 
-<section class="case-section product-examples-section" id="exemplos"><div class="section-top"><h2>Projetos de<br><span class="accent">{e(product['short_name'].lower())}.</span></h2><a class="text-link" href="repertoire.html?servico={e(product['id'])}&amp;acervo=1">Explorar no catálogo</a></div><div class="product-examples{' single-example' if len(product['examples'])==1 else ''}">{examples}</div>{related}</section>
+<section class="case-section product-examples-section" id="exemplos"><div class="section-top"><h2>Projetos de<br><span class="accent">{e(product['short_name'].lower())}.</span></h2><a class="text-link" href="repertoire.html?servico={e(product['id'])}&amp;acervo=1">Explorar no catálogo</a></div><div class="product-examples{' single-example' if len(product['examples'])==1 else ''}">{examples}</div></section>
 <section class="case-section product-scope"><div><h2>Antes de começar.</h2><p class="product-boundary-copy">{e(product['boundary'])}</p></div><details class="technical-details product-contract"><summary>O que definimos na proposta<span aria-hidden="true"></span></summary><ol class="scope-list">{scope}</ol><a class="text-link" href="prices.html">Como funciona a contratação</a></details></section>
 </div></div>{cta(product)}'''
         write_page(product['page'],product['name']+' — Produtos MATRIZ',product['summary'],body)
@@ -382,14 +434,14 @@ def solution_guide():
         ('sistemas', 'Organizar clientes e agenda', 'Quando uma proposta é aprovada pelo WhatsApp, alguém ainda precisa lembrar de marcar o horário. Um painel pode reunir a ficha do cliente, o orçamento e o agendamento.', 'Quem pode aprovar propostas, quais horários ficam disponíveis e de quais lembretes a equipe precisa.', 'projeto-petshop'),
         ('financeiro', 'Acompanhar o caixa', 'Se o saldo parece suficiente até os boletos chegarem, comece com vencimentos e uma previsão de quanto vai sobrar.', 'Quem registra e aprova despesas, quais dados precisam ser importados e quais relatórios você usa para decidir.', 'finance-manager'),
         ('planilhas', 'Calcular custos e preços', 'Se uma pessoa atualiza os custos e precisa decidir quanto cobrar, uma planilha pode resolver. Na ficha de preços, você pode testar como a margem muda o preço sugerido.', 'Insumos, rendimento, taxas e a ferramenta em que você vai usar a planilha.', 'bakery-manager'),
-        ('trafego', 'Atrair contatos pelo Google', 'Para um serviço local, a campanha começa pela região atendida e pelo que a pessoa pesquisa. O simulador mostra como a verba e o custo por clique afetam a estimativa de contatos.', 'Objetivo, região, página de destino e medição de contatos. A proposta separa a gestão mensal da verba paga ao Google.', None),
+        ('trafego', 'Atrair contatos pelo Google', 'A MATRIZ planeja anúncios de pesquisa para quem busca seu serviço na região. Você pode contratar a gestão usando a página que já tem.', 'Objetivo, região, página de destino e medição de contatos. A proposta separa a gestão mensal da verba paga ao Google.', None),
     ]
     examples = {p['repo']: p for p in PROJECTS}
     items = []
     for index, (key, title, description, scope, repo) in enumerate(scenarios):
         product = TRAFFIC if key == 'trafego' else PRODUCT_BY_ID[key]
         if key == 'trafego':
-            demo = action('assets/demos/trafego/', 'Simular uma campanha')
+            demo = action(TRAFFIC['page'], 'Conhecer a gestão de anúncios')
         elif key == 'planilhas':
             demo = action(examples[repo]['page'] + '#ficha-de-precos', 'Testar a ficha de preços')
         else:
@@ -479,10 +531,10 @@ def contact_page():
     contact_link=f'<a class="proposal-whatsapp" id="whatsapp-contact" href="{e(wa)}" target="_blank" rel="noopener noreferrer">Falar direto com Gabriel<span class="visually-hidden"> pelo WhatsApp, em nova aba</span></a>' if wa else ''
     fields=''.join(f'<option value="{key}">{val}</option>' for key,val in options)
     body=f'''<div class="container proposal-page"><nav class="breadcrumb" aria-label="Caminho de navegação"><a href="index.html">MATRIZ</a><span>/</span><span>Pedir proposta</span></nav>
-<div class="proposal-layout"><header class="proposal-intro"><h1>Peça sua <br><span class="accent">proposta.</span></h1><p>Conte o que você quer resolver. Vou usar esses detalhes para preparar uma proposta para o seu negócio.</p></header>
-<section class="proposal-followup" aria-labelledby="after-request"><p class="proposal-signature"><img src="assets/brand/logo-matriz-96.webp" width="44" height="44" alt=""><span><strong>{e(STUDIO['name'])}</strong>Atendimento da MATRIZ</span></p><h2 id="after-request">Depois do pedido</h2><p>Eu entro em contato para acertarmos os detalhes. A proposta reúne a entrega, o prazo e os custos de criação e manutenção.</p>{contact_link}</section>
+<div class="proposal-layout"><header class="proposal-intro"><h1><span data-traffic-copy="Planeje sua">Peça sua</span> <br><span class="accent" data-traffic-copy="campanha.">proposta.</span></h1><p data-traffic-copy="Qual serviço você quer anunciar e onde atende? Com esses detalhes, preparo uma proposta de gestão de anúncios para o seu negócio.">Conte o que você quer resolver. Vou usar esses detalhes para preparar uma proposta para o seu negócio.</p></header>
+<section class="proposal-followup" aria-labelledby="after-request"><p class="proposal-signature"><img src="assets/brand/logo-matriz-96.webp" width="44" height="44" alt=""><span><strong>{e(STUDIO['name'])}</strong>Atendimento da MATRIZ</span></p><h2 id="after-request">Depois do pedido</h2><p data-traffic-copy="Eu entro em contato para combinar seu objetivo e a verba. Você recebe a proposta com o valor da gestão separado do investimento pago ao Google.">Eu entro em contato para acertarmos os detalhes. A proposta reúne a entrega, o prazo e os custos de criação e manutenção.</p>{contact_link}</section>
 <form class="contact-form" id="secure-contact-form" data-confirmation="{confirmation}" data-whatsapp="{e(STUDIO['whatsapp'])}" action="https://api.web3forms.com/submit" method="post" accept-charset="UTF-8"><input type="hidden" name="access_key" value="c4f95a43-ff78-42b8-be6f-e58c32be1a8d"><input type="hidden" name="subject" value="Novo contato — MATRIZ"><input type="hidden" name="from_name" value="Site MATRIZ"><input type="hidden" name="redirect" value="{BASE}{confirmation}"><div class="honeypot" aria-hidden="true"><label for="botcheck">Deixe este campo vazio</label><input id="botcheck" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></div>
-<fieldset class="proposal-fields"><legend>Sobre o projeto</legend><div class="field"><label for="service">Qual serviço você procura?</label><select id="service" name="service" aria-describedby="service-error" required><option value="">Escolha um produto ou serviço</option>{fields}</select><p class="form-error" id="service-error" hidden></p></div><div class="field"><label for="message">O que você precisa?</label><textarea id="message" name="message" required minlength="10" maxlength="2500" aria-describedby="message-help message-length message-error" placeholder="Ex.: Preciso de um site para minha loja, com catálogo e pedidos online."></textarea><div class="message-guidance"><p class="help" id="message-help">Escreva pelo menos 10 caracteres.</p><span class="message-length" id="message-length" aria-live="off">0 / 2.500</span></div><p class="form-error" id="message-error" hidden></p></div></fieldset><fieldset class="proposal-fields"><legend>Como falar com você</legend><div class="field-row"><div class="field"><label for="name">Nome</label><input id="name" name="name" aria-describedby="name-error" required minlength="2" maxlength="80" autocomplete="name" placeholder="Como podemos chamar você?"><p class="form-error" id="name-error" hidden></p></div><div class="field"><label for="email">E-mail para retorno</label><input id="email" aria-describedby="email-error" type="email" name="email" required maxlength="160" autocomplete="email" placeholder="voce@empresa.com.br" spellcheck="false"><p class="form-error" id="email-error" hidden></p></div></div><div class="field"><label for="phone">WhatsApp para retorno <span class="optional">(opcional)</span></label><input id="phone" name="phone" aria-describedby="phone-help phone-error" type="tel" maxlength="25" autocomplete="tel" placeholder="(21) 99999-9999"><p class="help" id="phone-help">Informe o DDD para receber o retorno pelo WhatsApp.</p><p class="form-error" id="phone-error" hidden></p></div><details class="contact-optional"><summary>Incluir empresa ou orçamento</summary><div class="optional-fields"><div class="field"><label for="company">Empresa <span class="optional">(opcional)</span></label><input id="company" name="company" maxlength="100" autocomplete="organization" placeholder="Seu negócio ou projeto"></div><div class="field"><label for="budget">Investimento previsto <span class="optional">(opcional)</span></label><input id="budget" name="budget" maxlength="100" placeholder="Pode deixar em branco se ainda não souber"><p class="help">Uma referência para entender o escopo. Não define um preço automático.</p></div></div></details></fieldset><div class="proposal-send"><h2>Enviar seu pedido</h2><p class="proposal-delivery">No WhatsApp, você revisa a mensagem antes de enviar. Por e-mail, o pedido segue direto para a MATRIZ.</p><p class="consent-note">Seus dados serão usados para responder ao pedido. Consulte a <a href="privacy.html" target="_blank" rel="noopener noreferrer">política de privacidade<span class="visually-hidden"> (abre em nova aba)</span></a>.</p><div class="proposal-channels"><button class="button primary submit-button" id="proposal-chat" type="submit" hidden>Continuar pelo WhatsApp</button><button class="button secondary" id="proposal-email" type="submit">Enviar pedido por e-mail</button></div><p class="form-status" id="form-status" role="status" aria-live="polite" aria-atomic="true"></p></div><noscript><p class="consent-note">O formulário continua disponível sem JavaScript. O serviço de envio abrirá após a validação do navegador.</p></noscript></form></div></div>'''
+<fieldset class="proposal-fields"><legend data-traffic-copy="Sobre a campanha">Sobre o projeto</legend><div class="field"><label for="service">Qual serviço você procura?</label><select id="service" name="service" aria-describedby="service-error" required><option value="">Escolha um produto ou serviço</option>{fields}</select><p class="form-error" id="service-error" hidden></p></div><div class="field"><label for="message" data-traffic-copy="O que quer anunciar e em qual região?">O que você precisa?</label><textarea id="message" name="message" required minlength="10" maxlength="2500" aria-describedby="message-help message-length message-error" placeholder="Ex.: Preciso de um site para minha loja, com catálogo e pedidos online."></textarea><div class="message-guidance"><p class="help" id="message-help">Escreva pelo menos 10 caracteres.</p><span class="message-length" id="message-length" aria-live="off">0 / 2.500</span></div><p class="form-error" id="message-error" hidden></p></div></fieldset><fieldset class="proposal-fields"><legend>Como falar com você</legend><div class="field-row"><div class="field"><label for="name">Nome</label><input id="name" name="name" aria-describedby="name-error" required minlength="2" maxlength="80" autocomplete="name" placeholder="Como podemos chamar você?"><p class="form-error" id="name-error" hidden></p></div><div class="field"><label for="email">E-mail para retorno</label><input id="email" aria-describedby="email-error" type="email" name="email" required maxlength="160" autocomplete="email" placeholder="voce@empresa.com.br" spellcheck="false"><p class="form-error" id="email-error" hidden></p></div></div><div class="field"><label for="phone">WhatsApp para retorno <span class="optional">(opcional)</span></label><input id="phone" name="phone" aria-describedby="phone-help phone-error" type="tel" maxlength="25" autocomplete="tel" placeholder="(21) 99999-9999"><p class="help" id="phone-help">Informe o DDD para receber o retorno pelo WhatsApp.</p><p class="form-error" id="phone-error" hidden></p></div><details class="contact-optional"><summary>Incluir empresa ou orçamento</summary><div class="optional-fields"><div class="field"><label for="company">Empresa <span class="optional">(opcional)</span></label><input id="company" name="company" maxlength="100" autocomplete="organization" placeholder="Seu negócio ou projeto"></div><div class="field"><label for="budget"><span data-traffic-copy="Verba mensal para anúncios">Investimento previsto</span> <span class="optional">(opcional)</span></label><input id="budget" name="budget" maxlength="100" placeholder="Pode deixar em branco se ainda não souber"><p class="help" data-traffic-copy="Se você já tiver um valor em mente, informe quanto pretende pagar ao Google por mês. A gestão é orçada à parte.">Uma referência para entender o escopo. Não define um preço automático.</p></div></div></details></fieldset><div class="proposal-send"><h2>Enviar seu pedido</h2><p class="proposal-delivery">No WhatsApp, você revisa a mensagem antes de enviar. Por e-mail, o pedido segue direto para a MATRIZ.</p><p class="consent-note">Seus dados serão usados para responder ao pedido. Consulte a <a href="privacy.html" target="_blank" rel="noopener noreferrer">política de privacidade<span class="visually-hidden"> (abre em nova aba)</span></a>.</p><div class="proposal-channels"><button class="button primary submit-button" id="proposal-chat" type="submit" hidden>Continuar pelo WhatsApp</button><button class="button secondary" id="proposal-email" type="submit">Enviar pedido por e-mail</button></div><p class="form-status" id="form-status" role="status" aria-live="polite" aria-atomic="true"></p></div><noscript><p class="consent-note">O formulário continua disponível sem JavaScript. O serviço de envio abrirá após a validação do navegador.</p></noscript></form></div></div>'''
     write_page('contact.html','Peça sua proposta — MATRIZ','Peça um orçamento para seu projeto. Fale com Gabriel sobre a entrega, o prazo e o investimento.',body,contact=True)
 
 def editorial_pages():
@@ -508,7 +560,9 @@ def metadata():
     ET.register_namespace('','http://www.sitemaps.org/schemas/sitemap/0.9')
     sitemap=ET.Element('{http://www.sitemaps.org/schemas/sitemap/0.9}urlset')
     for path in urls:
-        u=ET.SubElement(sitemap,'url');ET.SubElement(u,'loc').text=BASE+path;ET.SubElement(u,'lastmod').text=DATE
+        u=ET.SubElement(sitemap,'url')
+        ET.SubElement(u,'loc').text=BASE+path
+        ET.SubElement(u,'lastmod').text='2026-12-07' if path in ('', TRAFFIC['page'], 'contact.html', 'prices.html', 'sites.html') else DATE
     ET.indent(sitemap);ET.ElementTree(sitemap).write(ROOT/'sitemap.xml',encoding='utf-8',xml_declaration=True)
     (ROOT/'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /matriz/thanks.html\nDisallow: /matriz/project.html\nSitemap: {BASE}sitemap.xml\n')
     (ROOT/'site.webmanifest').write_text(json.dumps({'name':'MATRIZ — Tecnologia aplicada','short_name':'MATRIZ','lang':'pt-BR','start_url':'./','scope':'./','display':'browser','background_color':'#0A0B0D','theme_color':'#0A0B0D','icons':[{'src':'assets/brand/icon-192.png','sizes':'192x192','type':'image/png','purpose':'any'}]},ensure_ascii=False,indent=2)+'\n')

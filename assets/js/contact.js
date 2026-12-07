@@ -17,9 +17,14 @@ if (form) {
   const goal = mapped ? cleanText(params.get('objetivo'), 90) : '';
   const description = form.elements.message;
   const serviceField = form.elements.service;
-  const initialMessage = project || plan
-    ? `Tenho interesse em ${project || 'uma solução'}${plan ? `, com ${plan} como referência` : ''}. Gostaria de entender as opções, o prazo e o investimento. `
-    : goal ? 'Meu objetivo é ' + goal[0].toLocaleLowerCase('pt-BR') + goal.slice(1) + '. ' : '';
+  let initialMessage = goal ? 'Meu objetivo é ' + goal[0].toLocaleLowerCase('pt-BR') + goal.slice(1) + '. ' : '';
+  if (project || plan) {
+    const offer = project || (mapped === 'trafego' ? 'tráfego pago' : 'uma solução');
+    const question = mapped === 'trafego'
+      ? 'Quero conhecer o valor da gestão e a verba para os anúncios.'
+      : 'Gostaria de entender as opções, o prazo e o investimento.';
+    initialMessage = `Tenho interesse em ${offer}${plan ? `, com ${plan} como referência` : ''}. ${question} `;
+  }
   if (!description.value) description.value = initialMessage;
   const count = document.getElementById('message-length');
   const updateLength = () => {
@@ -33,8 +38,12 @@ if (form) {
     trafego: 'Quero divulgar meus serviços de reforma para quem pesquisa na minha cidade.',
   };
   const whatsapp = document.getElementById('whatsapp-contact');
+  const serviceCopy = [...document.querySelectorAll('[data-traffic-copy]')].map(node => [node, node.textContent]);
   const updateService = () => {
     const value = serviceField.value;
+    for (const [node, original] of serviceCopy) {
+      node.textContent = value === 'trafego' ? node.dataset.trafficCopy : original;
+    }
     description.placeholder = hints[value] || 'Conte o que faz hoje e o que gostaria de facilitar.';
     if (whatsapp) {
       const link = new URL(whatsapp.href);

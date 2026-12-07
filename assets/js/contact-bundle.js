@@ -38,6 +38,10 @@ function customerChat(fields) {
   const greeting = 'Olá, ' + name + '! Aqui é o Gabriel, da MATRIZ. Recebi seu pedido sobre ' + SERVICE_LABELS[fields.service] + '.\n\nVocê escreveu: “' + summary + '”\n\nPodemos conversar sobre os detalhes para eu preparar sua proposta?';
   return chatLink(number, greeting);
 }
+function proposalBudget(fields) {
+  const amount = cleanText(fields.budget, 100);
+  return amount && fields.service === 'trafego' ? amount + ' (verba mensal para anúncios no Google)' : amount;
+}
 function proposalChat(fields, studioNumber) {
   const lines = [
     'Olá, MATRIZ! Sou ' + cleanText(fields.name, 80) + ' e gostaria de uma proposta.',
@@ -45,16 +49,18 @@ function proposalChat(fields, studioNumber) {
     'Meu pedido: ' + cleanText(fields.message),
     'E-mail para retorno: ' + cleanText(fields.email, 160)
   ];
-  for (const [key, label, limit] of [['company','Empresa',100], ['phone','WhatsApp',25], ['budget','Investimento previsto',100]]) {
+  for (const [key, label, limit] of [['company','Empresa',100], ['phone','WhatsApp',25]]) {
     const value = cleanText(fields[key], limit);
     if (value) lines.push(label + ': ' + value);
   }
+  const budget = proposalBudget(fields);
+  if (budget) lines.push('Investimento previsto: ' + budget);
   const reply = customerChat(fields);
   if (reply) lines.push('Link para responder ao meu WhatsApp: ' + reply);
   return chatLink(studioNumber, lines.join('\n'));
 }
 function createPayload(fields, accessKey) {
-  const payload = {access_key:accessKey,subject:'Novo contato — MATRIZ',from_name:'Site MATRIZ',name:cleanText(fields.name,80),email:cleanText(fields.email,160),Empresa:cleanText(fields.company,100),WhatsApp:cleanText(fields.phone,25),Projeto:SERVICE_LABELS[fields.service] || 'Outro',Investimento:cleanText(fields.budget,100),message:cleanText(fields.message),botcheck:''};
+  const payload = {access_key:accessKey,subject:'Novo contato — MATRIZ',from_name:'Site MATRIZ',name:cleanText(fields.name,80),email:cleanText(fields.email,160),Empresa:cleanText(fields.company,100),WhatsApp:cleanText(fields.phone,25),Projeto:SERVICE_LABELS[fields.service] || 'Outro',Investimento:proposalBudget(fields),message:cleanText(fields.message),botcheck:''};
   const reply = customerChat(fields);
   if (reply) payload['Atender cliente no WhatsApp'] = reply;
   return payload;
@@ -89,9 +95,14 @@ if (form) {
   const goal = mapped ? cleanText(params.get('objetivo'), 90) : '';
   const description = form.elements.message;
   const serviceField = form.elements.service;
-  const initialMessage = project || plan
-    ? `Tenho interesse em ${project || 'uma solução'}${plan ? `, com ${plan} como referência` : ''}. Gostaria de entender as opções, o prazo e o investimento. `
-    : goal ? 'Meu objetivo é ' + goal[0].toLocaleLowerCase('pt-BR') + goal.slice(1) + '. ' : '';
+  let initialMessage = goal ? 'Meu objetivo é ' + goal[0].toLocaleLowerCase('pt-BR') + goal.slice(1) + '. ' : '';
+  if (project || plan) {
+    const offer = project || (mapped === 'trafego' ? 'tráfego pago' : 'uma solução');
+    const question = mapped === 'trafego'
+      ? 'Quero conhecer o valor da gestão e a verba para os anúncios.'
+      : 'Gostaria de entender as opções, o prazo e o investimento.';
+    initialMessage = `Tenho interesse em ${offer}${plan ? `, com ${plan} como referência` : ''}. ${question} `;
+  }
   if (!description.value) description.value = initialMessage;
   const count = document.getElementById('message-length');
   const updateLength = () => {
@@ -105,8 +116,12 @@ if (form) {
     trafego: 'Quero divulgar meus serviços de reforma para quem pesquisa na minha cidade.',
   };
   const whatsapp = document.getElementById('whatsapp-contact');
+  const serviceCopy = [...document.querySelectorAll('[data-traffic-copy]')].map(node => [node, node.textContent]);
   const updateService = () => {
     const value = serviceField.value;
+    for (const [node, original] of serviceCopy) {
+      node.textContent = value === 'trafego' ? node.dataset.trafficCopy : original;
+    }
     description.placeholder = hints[value] || 'Conte o que faz hoje e o que gostaria de facilitar.';
     if (whatsapp) {
       const link = new URL(whatsapp.href);

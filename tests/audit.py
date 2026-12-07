@@ -102,6 +102,15 @@ home = pages['index.html']
 repertoire = pages['repertoire.html']
 for anchor in ['inicio','solucoes','cases','repositorios','processo','proof-title','cta-title','year']:
     require(anchor in home.ids, f'Legacy home anchor missing: {anchor}')
+traffic = pages['trafego-pago.html']
+require(home.matching('a', href='trafego-pago.html', **{'class':'button primary'}), 'Home hero needs a direct advertising entry')
+steps = traffic.matching('input', type='radio', name='exemplo-anuncio')
+require(len(steps)==3 and sum('checked' in step for step in steps)==1, 'Ad journey needs three stages and one starting view')
+for step in steps:
+    require(traffic.matching('label', **{'for':step['id']}), 'Each stage needs a usable label')
+require({'gestao','investimento','relatorio','duvidas-trafego'} <= traffic.ids, 'Paid traffic needs scope, costs, report and FAQ')
+requests = [urlsplit(a['href']) for a in traffic.matching('a') if urlsplit(a['href']).path=='contact.html']
+require(requests and all(parse_qs(url.query).get('service')==['trafego'] for url in requests), 'All advertising proposal links must preserve the service')
 all_projects = json.loads((ROOT/'content/projects.json').read_text())
 projects = [p for p in all_projects if p.get('listed',True)]
 audit = json.loads((ROOT/'docs/repository-audit.json').read_text())
@@ -176,6 +185,8 @@ guided_pages = {p['page']: p for p in projects if p.get('guided_demo')}
 for page in pages.values():
     demo = guided_pages.get(page.path.name)
     share_image = demo['share_image'] if demo else 'assets/brand/matriz-share.png'
+    if page.path.name == 'trafego-pago.html':
+        share_image = 'assets/brand/trafego-share.png'
     width, height = (demo['image_width'], demo['image_height']) if demo else (1200, 630)
     require((PUBLIC/share_image).is_file(), f'{page.path.name}: missing share image')
     require(page.matching('meta',property='og:image',content=BASE+share_image) and page.matching('meta',name='twitter:image',content=BASE+share_image), f'{page.path.name}: wrong sharing image')
