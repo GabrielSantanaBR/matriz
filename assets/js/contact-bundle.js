@@ -129,7 +129,9 @@ if (form) {
       let greeting = label && value !== 'outro'
         ? 'Olá, Gabriel! Tenho interesse em ' + label + '.'
         : 'Olá, Gabriel! Quero conversar sobre o meu negócio com a MATRIZ.';
-      if (goal && value === mapped) {
+      if (plan && value === mapped) {
+        greeting = 'Olá, Gabriel! ' + initialMessage.trim();
+      } else if (goal && value === mapped) {
         greeting += ' ' + initialMessage.trim();
       } else if (project && project !== label && value === mapped) {
         greeting += ' Minha referência no site é ' + project + '.';

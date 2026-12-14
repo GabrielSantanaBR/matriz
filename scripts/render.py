@@ -43,7 +43,7 @@ def external(url, label, cls=''):
     return f'<a href="{e(url)}" target="_blank" rel="noopener noreferrer" aria-label="{e(name)} (abre em nova aba)" class="{cls}">{label}</a>'
 def repo_url(p): return GITHUB+p['repo']+('/tree/'+p['branch'] if p.get('branch') else '')
 def brand():
-    return '<a class="brand" href="index.html" aria-label="MATRIZ — início"><img class="brand-symbol" src="assets/brand/icon-192.png" alt="" width="36" height="56" decoding="async"><strong itemprop="name">MATRIZ</strong></a>'
+    return '<a class="brand" href="index.html" aria-label="MATRIZ — início"><img class="brand-symbol" src="assets/brand/logo-matriz-96.webp" alt="" width="36" height="56" decoding="async"><strong itemprop="name">MATRIZ</strong></a>'
 def action(href,label,primary=False):
     return f'<a class="button {"primary" if primary else "secondary"}" href="{e(href)}">{label}</a>'
 
@@ -113,6 +113,8 @@ def write_page(path,title,description,body,*,noindex=False,contact=False,showcas
     if showcase:
         html=html.replace('</head>',f'<link rel="stylesheet" href="{asset("assets/css/case-demo.css")}"><script src="{asset("assets/js/case-demo.js")}" defer></script></head>')
     if path=='index.html':
+        # Fragment-only links also stay on the current document at / and /matriz/.
+        html=html.replace('href="index.html#', 'href="#').replace('href="index.html"', 'href="#inicio"')
         html=html.replace('</head>',f'<link rel="stylesheet" href="{asset("assets/css/capa.css")}"></head>')
     if path==TRAFFIC['page']:
         html=html.replace('</head>',f'<link rel="stylesheet" href="{asset("assets/css/trafego.css")}"></head>')
@@ -136,12 +138,14 @@ def architecture(p):
 def responsive_image(p,*,sizes='(max-width: 680px) calc(100vw - 48px), 45vw',priority=False,eager=False):
     image=p.get('image_webp',p.get('image'))
     candidates=[]
-    for width in [480,960]:
+    for width in [480,720,960]:
         resized=str(Path(image).with_name(Path(image).stem+'-'+str(width)+'.webp'))
         if (ROOT/resized).is_file():candidates.append(f'{resized} {width}w')
     source_set=''
     if candidates:
         candidates.append(f'{image} {p["image_width"]}w')
+        if not (priority or eager):
+            sizes = 'auto, ' + sizes
         source_set=f' srcset="{e(", ".join(candidates))}" sizes="{e(sizes)}"'
     return f'<img src="{e(image)}"{source_set} alt="{e(p["image_alt"])}" width="{p.get("image_width",1440)}" height="{p.get("image_height",900)}" loading="{"eager" if priority or eager else "lazy"}"'+(' fetchpriority="high"' if priority else '')+' decoding="async">'
 
@@ -177,7 +181,7 @@ def case_tile(project):
         preview=product_preview(PRODUCT_BY_ID[group])
         demo=action(project['page']+'#ficha-de-precos','Testar os preços')
     else:
-        image=visual(project,sizes='(max-width: 680px) 92vw, (max-width: 1080px) 45vw, 30vw')
+        image=visual(project,sizes='(max-width: 600px) 92vw, (max-width: 1080px) 45vw, 30vw')
         if url:
             preview = f'<a class="catalogue-image" href="{e(url)}" target="_blank" rel="noopener noreferrer" aria-label="Testar {e(name)} em nova aba">{image}</a>'
         else:
@@ -391,7 +395,7 @@ def demo_showcase():
         project = projects[repo]
         inputs.append(f'<input class="visually-hidden demo-radio" type="radio" name="demo-capa" id="escolher-{key}" aria-controls="demo-{key}"{" checked" if index == 0 else ""}>')
         labels.append(f'<label for="escolher-{key}">{e(label)}</label>')
-        image = responsive_image(project, sizes='(max-width: 780px) 91vw, 49vw', priority=index == 0)
+        image = responsive_image(project, sizes='(max-width: 780px) 86vw, (min-width: 1680px) 42vw, 47vw', priority=index == 0)
         panels.append(f'''<figure class="demo-panel" id="demo-{key}"><div class="demo-mat">
           <a class="demo-screen" data-preview-group="vitrine" href="{e(project['image'])}" {preview_attrs(project)} target="_blank" rel="noopener noreferrer" aria-label="Ampliar a capa de {e(project['name'])}">{image}<span class="demo-enlarge" aria-hidden="true">Ampliar <b>⤢</b></span></a></div>
           <figcaption><div><a class="demo-walkthrough" href="{e(project['page'])}#fluxo">{e(project['name'])}<span class="visually-hidden"> · Ver roteiro de teste</span></a><p>{e(prompt)}</p></div>{external(project['demo'],'Testar projeto <span aria-hidden="true">↗</span>','demo-open')}</figcaption>

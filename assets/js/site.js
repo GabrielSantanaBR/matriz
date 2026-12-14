@@ -1,6 +1,5 @@
 (() => {
   'use strict';
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const menuButton = document.querySelector('.menu-toggle');
   const nav = document.getElementById('main-nav');
   const mobile = matchMedia('(max-width: 960px)');
@@ -38,31 +37,25 @@
     }
   });
   mobile.addEventListener('change', () => setMenu(false));
-  const sectionLinks = [...(nav?.querySelectorAll('a[href*="#"]') || [])];
-  if (sectionLinks.length && document.querySelector('.page-home')) {
-    const homeLink = nav.querySelector('a[href="index.html"]');
-    const markSection = id => {
-      let inSection = false;
-      sectionLinks.forEach(link => {
-        if (new URL(link.href, location.href).hash === '#' + id) {
-          link.setAttribute('aria-current', 'location');
-          inSection = true;
-        } else link.removeAttribute('aria-current');
-      });
-      if (inSection) homeLink?.removeAttribute('aria-current');
-      else homeLink?.setAttribute('aria-current', 'page');
+  const productsLink = document.querySelector('#main-nav a[href="#produtos"]');
+  if (productsLink) {
+    const homeLink = nav.querySelector('a[href="#inicio"]');
+    const markProducts = active => {
+      if (active) {
+        productsLink.setAttribute('aria-current', 'location');
+        homeLink.removeAttribute('aria-current');
+      } else {
+        productsLink.removeAttribute('aria-current');
+        homeLink.setAttribute('aria-current', 'page');
+      }
     };
-    markSection(location.hash.slice(1));
-    addEventListener('hashchange', () => markSection(location.hash.slice(1)));
+    const syncHash = () => markProducts(location.hash === '#produtos');
+    syncHash();
+    addEventListener('hashchange', syncHash);
     if ('IntersectionObserver' in window) {
-      const sections = new IntersectionObserver(entries => {
-        const visible = entries.filter(entry => entry.isIntersecting).sort((a,b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        markSection(visible.length ? visible[0].target.id : '');
-      }, {rootMargin:'-15% 0px -65% 0px'});
-      sectionLinks.forEach(link => {
-        const section = document.getElementById(new URL(link.href, location.href).hash.slice(1));
-        if (section) sections.observe(section);
-      });
+      const sections = new IntersectionObserver(([entry]) => markProducts(entry.isIntersecting),
+        {rootMargin: '-15% 0px -65% 0px'});
+      sections.observe(document.getElementById('produtos'));
     }
   }
   document.querySelectorAll('[data-year]').forEach(el => { el.textContent = String(new Date().getFullYear()); });
@@ -83,81 +76,37 @@
   }));
 
   const counters = [...document.querySelectorAll('[data-count]')];
-  const runningCounters = new Map();
-  let counterObserver;
-  const finishCounters = () => {
-    counterObserver?.disconnect();
-    runningCounters.forEach(id => cancelAnimationFrame(id));
-    runningCounters.clear();
-    counters.forEach(el => { el.textContent = el.dataset.count; });
-  };
-  if ('IntersectionObserver' in window && !reduced.matches) {
-    counterObserver = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        const el = entry.target, target = Number(el.dataset.count), started = performance.now();
-        counterObserver.unobserve(el);
-        // Keep the accessible value stable while the visible number advances.
-        el.setAttribute('aria-label', String(target));
-        const tick = now => {
-          const progress = Math.min(1, (now - started) / 700);
-          el.textContent = String(Math.round(target * (1 - (1 - progress) ** 3)));
-          if (progress < 1 && !reduced.matches) runningCounters.set(el, requestAnimationFrame(tick));
-          else { el.textContent = String(target); runningCounters.delete(el); }
-        };
-        runningCounters.set(el, requestAnimationFrame(tick));
-      });
-    }, {threshold: 0.5});
-    counters.forEach(el => counterObserver.observe(el));
-  }
-
-  let observer;
-  if ('IntersectionObserver' in window && !reduced.matches) {
-    observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.remove('is-pending');
-        entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target);
-      });
-    }, { threshold: 0.06 });
-    document.querySelectorAll('.reveal').forEach(el => { el.classList.add('is-pending'); observer.observe(el); });
-  }
-  const progress = document.querySelector('.scroll-progress');
-  const heroGraphic = document.querySelector('.hero-graphic');
-  let heroVisible = true;
-  const syncHeroMotion = () => heroGraphic?.classList.toggle('motion-paused', reduced.matches || document.hidden || !heroVisible);
-  if (heroGraphic && 'IntersectionObserver' in window) {
-    const heroObserver = new IntersectionObserver(entries => {
-      heroVisible = entries[0].isIntersecting;
-      syncHeroMotion();
-    });
-    heroObserver.observe(heroGraphic);
-  }
-  document.addEventListener('visibilitychange', syncHeroMotion);
-  reduced.addEventListener('change', syncHeroMotion);
-  syncHeroMotion();
-  const animation = progress?.animate?.([{transform:'scaleX(0)'},{transform:'scaleX(1)'}], {duration:1000,fill:'both'});
-  animation?.pause();
-  let scheduled = false;
-  const updateProgress = () => {
-    if (animation && !reduced.matches) {
-      const max = document.documentElement.scrollHeight - innerHeight;
-      animation.currentTime = max > 0 ? Math.min(1000, Math.max(0, scrollY / max * 1000)) : 0;
+  if (counters.length) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const runningCounters = new Map();
+    let counterObserver;
+    const finishCounters = () => {
+      counterObserver?.disconnect();
+      runningCounters.forEach(id => cancelAnimationFrame(id));
+      runningCounters.clear();
+      counters.forEach(el => { el.textContent = el.dataset.count; });
+    };
+    if ('IntersectionObserver' in window && !reduced.matches) {
+      reduced.addEventListener('change', finishCounters, { once: true });
+      counterObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target, target = Number(el.dataset.count), started = performance.now();
+          counterObserver.unobserve(el);
+          // Keep the accessible value stable while the visible number advances.
+          el.setAttribute('aria-label', String(target));
+          const tick = now => {
+            const progress = Math.min(1, (now - started) / 700);
+            el.textContent = String(Math.round(target * (1 - (1 - progress) ** 3)));
+            if (progress < 1 && !reduced.matches) runningCounters.set(el, requestAnimationFrame(tick));
+            else { el.textContent = String(target); runningCounters.delete(el); }
+          };
+          runningCounters.set(el, requestAnimationFrame(tick));
+        });
+      }, {threshold: 0.5});
+      counters.forEach(el => counterObserver.observe(el));
     }
-    scheduled = false;
-  };
-  addEventListener('scroll', () => { if (!scheduled && !reduced.matches) { scheduled = true; requestAnimationFrame(updateProgress); } }, {passive:true});
-  addEventListener('resize', updateProgress, {passive:true});
-  reduced.addEventListener('change', () => {
-    if (reduced.matches) {
-      finishCounters();
-      observer?.disconnect();
-      document.querySelectorAll('.is-pending').forEach(el => el.classList.remove('is-pending'));
-    }
-    updateProgress();
-  });
-  updateProgress();
+  }
 
   if (document.querySelector('[data-legacy-project]')) {
     const routes = Object.freeze({clientflow:'clientflow.html',decisionforge:'decisionforge-ai.html',curtailment:'curtailment-intelligence.html',finance:'gestao-financeira.html',pricing:'precificacao-vendas.html',institutional:'site-institucional-painel.html',csv:'analise-vendas.html',riftpilot:'riftpilot.html'});

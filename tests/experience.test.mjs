@@ -130,6 +130,7 @@ function contactFixture({online=true,phone='',search='',message='Preciso de um s
   form.elements.botcheck={checked:false};
   form.dataset.whatsapp='5521999991000';
   const chat=element('proposal-chat');
+  element('whatsapp-contact').href='https://wa.me/' + form.dataset.whatsapp;
   const enquiryLabel=element('enquiry-label');
   enquiryLabel.textContent='O que você precisa?';
   enquiryLabel.dataset.trafficCopy='O que quer anunciar e em qual região?';
@@ -143,7 +144,7 @@ function contactFixture({online=true,phone='',search='',message='Preciso de um s
   form.reportValidity=()=>true;
   const requests=[],destinations=[],storage=new Map(),globalEvents={};let now=100000;
   const navigator={onLine:online};
-  const context={document,navigator,URLSearchParams,AbortController,setTimeout,clearTimeout,Date:class extends Date{static now(){return now;}},location:{search,assign:x=>destinations.push(x)},sessionStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)},addEventListener:(type,fn)=>{globalEvents[type]=fn;},FormData:class{constructor(){return Object.entries(form.elements).filter(([,x])=>'value' in x).map(([k,x])=>[k,x.value]);}},fetch:async(url,options)=>{requests.push({url,payload:JSON.parse(options.body)});if(requests.length===1)throw new TypeError('Offline');return {ok:true,status:200,json:async()=>({success:true})};}};
+  const context={document,navigator,URL,URLSearchParams,AbortController,setTimeout,clearTimeout,Date:class extends Date{static now(){return now;}},location:{search,assign:x=>destinations.push(x)},sessionStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)},addEventListener:(type,fn)=>{globalEvents[type]=fn;},FormData:class{constructor(){return Object.entries(form.elements).filter(([,x])=>'value' in x).map(([k,x])=>[k,x.value]);}},fetch:async(url,options)=>{requests.push({url,payload:JSON.parse(options.body)});if(requests.length===1)throw new TypeError('Offline');return {ok:true,status:200,json:async()=>({success:true})};}};
   runInNewContext(file('contact-bundle.js'),context);
   return {form,document,button,optional,navigator,requests,destinations,storage,globalEvents,advance:ms=>{now+=ms;},submit:()=>form.emit('submit',{submitter:button,preventDefault(){}}),chat:()=>form.emit('submit',{submitter:chat,preventDefault(){}})};
 }
@@ -194,6 +195,17 @@ test('paid traffic links preselect the enquiry and submit the matching service',
   f.form.elements.service.value='web';
   await f.form.elements.service.emit('change');
   assert.equal(f.document.getElementById('enquiry-label').textContent,'O que você precisa?');
+});
+
+test('the direct WhatsApp shortcut carries the simulated budget only for the original service', async () => {
+  const query = new URLSearchParams({service:'trafego', project:'Tráfego pago para construção civil', plan:'R$ 1.050,00 por mês em mídia'});
+  const f = contactFixture({service:'', message:'', search:'?' + query});
+  const greeting = () => new URL(f.document.getElementById('whatsapp-contact').href).searchParams.get('text');
+  assert.ok(greeting().includes(query.get('project')));
+  assert.ok(greeting().includes(query.get('plan')));
+  f.form.elements.service.value = 'web';
+  await f.form.elements.service.emit('change');
+  assert.doesNotMatch(greeting(), /construção|1\.050/);
 });
 
 test('changing service clears an untouched suggestion and keeps the visitor’s description',async()=>{

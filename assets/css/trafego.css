@@ -1,3 +1,45 @@
+.campaign-report { width: 100%; min-width: 0; margin: 0; padding: clamp(1.15rem, 2.2vw, 2.5rem); border-radius: 1rem; background: #f6f1e8; color: #31291f; font-variant-numeric: tabular-nums; color-scheme: light; }
+.traffic-page .campaign-report h3 { margin: .35rem 0 .15rem; font: 600 clamp(1.45rem, 1.13rem + 1.1vw, 2.45rem)/1.15 var(--display); color: #27221d; letter-spacing: -.048em; }
+.report-period { color: #695744; font: .8rem/1.45 var(--mono); }
+.campaign-report figcaption p{ color: #605346; font-size: .87rem; }
+.report-body { min-width: 0; margin: clamp(1rem, 2vw, 1.6rem) 0 0; padding: 0; border: 0; }
+.report-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; background: #e8dfd3; padding: .3rem; border-radius: .65rem; }
+.report-metrics label { display: flex; align-items: center; justify-content: space-between; gap: .3rem; min-height: 44px; padding: .55rem clamp(.75rem, 1.25vw, 1.25rem); border-radius: .45rem; color: #4e4034; cursor: pointer; font-size: .95rem; transition: color .2s, background .2s; }
+.report-metrics strong { font: 600 clamp(1.1rem, 1.5vw, 1.6rem)/1 var(--display); }
+#metrica-contatos:checked ~ .report-metrics [for=metrica-contatos],
+#metrica-cliques:checked ~ .report-metrics [for=metrica-cliques] { background: var(--hot); color: #291a11; }
+#metrica-contatos:focus-visible ~ .report-metrics [for=metrica-contatos],
+#metrica-cliques:focus-visible ~ .report-metrics [for=metrica-cliques] { outline: 2px solid #352415; outline-offset: 1px; }
+.report-series { display: none; --plot-ink: #a4461c; --plot-fill: #edcbb2; }
+#serie-cliques { --plot-ink: #515c54; --plot-fill: #d0d9cf; }
+#metrica-contatos:checked ~ #serie-contatos, #metrica-cliques:checked ~ #serie-cliques { display: block; }
+.report-plot { display: grid; grid-template-columns: 1.7rem minmax(0,1fr); height: clamp(6.8rem, 8.8vw, 10.5rem); margin: 1.2rem 0 .3rem; gap: .45rem; }
+.report-axis { display: flex; flex-direction: column; justify-content: space-between; align-items: end; color: #675b4d; font: .75rem/1 var(--mono); }
+.report-plot svg { width: 100%; height: 100%; overflow: visible; }
+.report-plot .plot-grid { stroke: #c9bdaa; stroke-dasharray: 3 5; stroke-width: 1; }
+.report-plot polygon { fill: var(--plot-fill); fill-opacity:.54; }
+.report-plot polyline { fill: none; stroke: var(--plot-ink); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.7; vector-effect: non-scaling-stroke; }
+.report-plot circle { fill: #fff9f0; stroke: var(--plot-ink); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.report-dates { margin: 0 0 0 2.15rem; padding: 0; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); list-style: none; text-align: center; }
+.report-dates span, .report-dates strong { display: block; font-size: .8rem; line-height: 1.45; }
+.report-dates span { color: #625749; }
+.report-dates strong { font-weight: 600; }
+.report-bottom { display: flex; flex-wrap: wrap; gap: .7rem clamp(1.3rem, 4vw, 5rem); margin-top: 1.2rem; border-top: 1px solid #d2c7b7; padding-top: .85rem; }
+.report-bottom strong, .report-bottom span { display: block; }
+.report-bottom strong { color: #352a20; font: 600 clamp(1.15rem,1.5vw,1.6rem)/1.35 var(--display); }
+.report-bottom span { color: #5b4e40; font-size: .85rem; }
+
+@media (prefers-reduced-motion:no-preference) {
+  .report-series { animation: report-appear .25s ease-out; }
+  @keyframes report-appear { from { opacity: .4; transform: translateY(3px); } }
+}
+
+@media (max-width: 400px) {
+  .report-plot { grid-template-columns: 1.35rem minmax(0,1fr); }
+  .report-dates { margin-left: 1.8rem; }
+  .report-dates span, .report-dates strong { font-size: .73rem; }
+}
+
 /* A área de publicidade usa as cores e a tipografia da MATRIZ. */
 .ads-landing { --paper: #f5efe5; --paper-text: #342a21; --paper-muted: #625449; }
 .ads-hero { background: radial-gradient(ellipse at 85% 30%, #392a22 0%, transparent 62%), #121310; }

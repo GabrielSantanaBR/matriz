@@ -1,6 +1,82 @@
-import test from 'node:test';
+import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { readFile } from 'node:fs/promises';
 import {publicText,publicProposalUrl} from '../site-response.mjs';
+
+const root = new URL('../', import.meta.url);
+let server, base;
+before(async () => {
+  server = spawn(process.execPath, ['server.mjs'], {
+    cwd: root, env: { ...process.env, NODE_ENV: 'production', PORT: '0' },
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
+  const [ready] = await once(server.stdout, 'data', { signal: AbortSignal.timeout(5000) });
+  base = 'http://127.0.0.1:' + ready.toString().match(/port (\d+)/)[1];
+});
+after(() => server?.kill());
+
+test('production serves identical HTML over Brotli, gzip and plain HTTP and revalidates it', async () => {
+  const plain = await fetch(base, { headers: { 'Accept-Encoding': 'identity' } });
+  const html = await plain.text();
+  assert.equal(plain.headers.get('cache-control'), 'no-cache');
+  assert.equal(plain.headers.get('content-encoding'), null);
+  assert.ok(html.includes('href="#produtos"'));
+  assert.ok(html.includes('href="https://gabrielsantanabr.github.io/matriz/contact.html"'));
+  for (const [accept, expected] of [['gzip, br', 'br'], ['br;q=0, gzip', 'gzip'], ['br;q=0.2, gzip;q=0.9', 'gzip']]) {
+    const response = await fetch(base, { headers: { 'Accept-Encoding': accept } });
+    assert.equal(response.headers.get('content-encoding'), expected);
+    assert.equal(response.headers.get('vary'), 'Accept-Encoding');
+    assert.ok(Number(response.headers.get('content-length')) < Buffer.byteLength(html) / 2);
+    assert.equal(await response.text(), html);
+  }
+  const check = await fetch(base, { headers: { 'If-None-Match': plain.headers.get('etag') } });
+  assert.equal(check.status, 304);
+  assert.equal(await check.text(), '');
+});
+
+test('only matching versions get immutable caching, including under the Pages prefix', async () => {
+  const html = await readFile(new URL('index.html', root), 'utf8');
+  const paths = html.match(/assets\/(?:css|js)\/[\w.-]+\?v=[a-f0-9]+/g);
+  assert.ok(paths.length > 1);
+  for (const path of paths) {
+    const response = await fetch(base + '/matriz/' + path, { method: 'HEAD' });
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get('cache-control'), /max-age=31536000, immutable/);
+    assert.equal(await response.text(), '');
+  }
+  const stale = await fetch(base + '/' + paths[0] + '0', { method: 'HEAD' });
+  assert.equal(stale.headers.get('cache-control'), 'no-cache');
+  for (const path of ['assets/brand/logo-matriz-96.webp', 'assets/fonts/inter-400.woff2']) {
+    const media = await fetch(base + '/' + path, { method: 'HEAD' });
+    assert.match(media.headers.get('cache-control'), /public, max-age=\d+/);
+    assert.equal(media.headers.get('content-encoding'), null);
+  }
+});
+
+test('proposal links go straight to the public form and bookmarked URLs keep their context', async () => {
+  const form = 'https://gabrielsantanabr.github.io/matriz/contact.html';
+  for (const path of ['trafego-pago.html', 'assets/demos/trafego/']) {
+    const html = await (await fetch(base + '/' + path)).text();
+    assert.ok(html.includes('href="' + form + '?service=trafego&amp;project='));
+  }
+  const redirect = await fetch(base + '/contact.html?service=trafego&email=private', { redirect: 'manual' });
+  assert.equal(redirect.status, 302);
+  assert.equal(redirect.headers.get('location'), form + '?service=trafego');
+  assert.equal(redirect.headers.get('cache-control'), 'no-store');
+  const demo = await fetch(base + '/assets/demos/trafego?foo=1', { redirect: 'manual' });
+  assert.equal(demo.status, 308);
+  assert.equal(demo.headers.get('location'), '/assets/demos/trafego/?foo=1');
+});
+
+test('errors and test pages stay outside the public cache through every alias', async () => {
+  for (const path of ['missing.html', '__qa/', 'matriz/__qa/contact.html', 'dataforge-portfolio/__research/clientflow/', 'assets/%2e%2e%2fpackage.json']) {
+    const response = await fetch(base + '/' + path);
+    assert.equal(response.status, 404);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+  }
+});
 
 test('Railway error pages and metadata use the root while static Pages files retain their prefix',()=>{
   const source=Buffer.from('<link href="/matriz/assets/css/matriz.css"><a href="/matriz/index.html">Início</a><link rel="canonical" href="https://gabrielsantanabr.github.io/matriz/404.html">');

@@ -2,7 +2,7 @@
   "builder": "scripts/site-assets.mjs",
   "originalLogo": "assets/brand/logo-matriz.png",
   "originalLogoSha256": "6ee207cb5973681103b8954d5ebed0f5faac04b1f1e97827e5be9276fddb6827",
-  "method": "Redimensionamento e codificação lossless. Arte social nativa composta com a logo original, sem geração por IA.",
+  "method": "Logo oficial em formato sem perdas, capas sociais e miniaturas responsivas derivadas das capturas originais.",
   "assets": [
     {
       "file": "assets/brand/logo-matriz-96.webp",
@@ -120,6 +120,132 @@
       "height": 630,
       "bytes": 69794,
       "sha256": "01fb5c5cda81b735e17c246c19fde3e088e8f120972780dc927fb42e2a724514"
+    },
+    {
+      "file": "assets/previews/capa-nossas-delicias-720.webp",
+      "source": "assets/previews/capa-nossas-delicias.webp",
+      "description": "Miniatura WebP responsiva, qualidade 88. A ampliação usa a captura original.",
+      "width": 720,
+      "height": 359,
+      "bytes": 39150,
+      "sha256": "f7aee38026c7ebde3a599f3aa521af2fc5c80bc44483e1e7ef07005b8533fea2"
+    },
+    {
+      "file": "assets/previews/capa-nossas-delicias-960.webp",
+      "source": "assets/previews/capa-nossas-delicias.webp",
+      "description": "Miniatura WebP responsiva, qualidade 88. A ampliação usa a captura original.",
+      "width": 960,
+      "height": 478,
+      "bytes": 55786,
+      "sha256": "48fabc124ad47e975c1185b0884d67f259916156a3132318503ee5e8e378487a"
+    },
+    {
+      "file": "assets/previews/capa-pata-companhia-720.webp",
+      "source": "assets/previews/capa-pata-companhia.webp",
+      "description": "Miniatura WebP responsiva, qualidade 88. A ampliação usa a captura original.",
+      "width": 720,
+      "height": 368,
+      "bytes": 26548,
+      "sha256": "4ff6ed1c4ac3fdc2641607f55f687d463856b2aac397e900d02f8b92f7afe4d2"
+    },
+    {
+      "file": "assets/previews/coffee-five-480.webp",
+      "source": "assets/previews/coffee-five.webp",
+      "description": "Miniatura WebP responsiva, qualidade 88. A ampliação usa a captura original.",
+      "width": 480,
+      "height": 330,
+      "bytes": 18948,
+      "sha256": "7a29ad634e14e4720c2e4d2e335bb46552de54ecf5bdf1eea524ab157480055e"
+    },
+    {
+      "file": "assets/previews/coffee-five-720.webp",
+      "source": "assets/previews/coffee-five.webp",
+      "description": "Miniatura WebP responsiva, qualidade 88. A ampliação usa a captura original.",
+      "width": 720,
+      "height": 495,
+      "bytes": 31606,
+      "sha256": "b26d781cee64a4d06fb3b3350c73bf12be08a274ba8c29e2ada4eede1a043ddf"
+    },
+    {
+      "file": "assets/previews/coffee-five-960.webp",
+      "source": "assets/previews/coffee-five.webp",
+      "description": "Miniatura WebP responsiva, qualidade 88. A ampliação usa a captura original.",
+      "width": 960,
+      "height": 659,
+      "bytes": 46026,
+      "sha256": "dd3f2b62369d6d4994870dbb410d37f728455707a864ca8aa319e9f6498fb25b"
+    },
+    {
+      "file": "assets/previews/painel-atendimento-480.webp",
+      "source": "assets/previews/painel-atendimento.webp",
+      "description": "Miniatura WebP responsiva, qualidade 88. A ampliação usa a captura original.",
+      "width": 480,
+      "height": 214,
+      "bytes": 9498,
+      "sha256": "4c1eaef8142798fe33a4667cba4fef2b3a0dd7e103d8a23f18e042f089f0bb70"
+    },
+    {
+      "file": "assets/previews/painel-atendimento-720.webp",
+      "source": "assets/previews/painel-atendimento.webp",
+      "description": "Miniatura WebP responsiva, qualidade 88. A ampliação usa a captura original.",
+      "width": 720,
+      "height": 321,
+      "bytes": 16150,
+      "sha256": "a21093d73f7edf0eb223c520d53abb1b27ea848346c622d33f518b9281d6bafb"
+    },
+    {
+      "file": "assets/previews/demo-movimento-v2-480.webp",
+      "source": "assets/previews/demo-movimento-v2.webp",
+      "description": "Miniatura WebP responsiva, qualidade 88. A ampliação usa a captura original.",
+      "width": 480,
+      "height": 300,
+      "bytes": 11892,
+      "sha256": "8bd7859765c416e1b2309652cfa6bb73e1401383b3faa033f55ee66e6a8e5d20"
+    },
+    {
+      "file": "assets/previews/demo-movimento-v2-960.webp",
+      "source": "assets/previews/demo-movimento-v2.webp",
+      "description": "Miniatura WebP responsiva, qualidade 88. A ampliação usa a captura original.",
+      "width": 960,
+      "height": 600,
+      "bytes": 29374,
+      "sha256": "95655dcda7e42c4a118d09117414d2e3cf51f0f6cbd1c34ba337d7f83cfe49ac"
+    },
+    {
+      "file": "assets/previews/demo-clientflow-480.webp",
+      "source": "assets/previews/demo-clientflow.webp",
+      "description": "Miniatura WebP responsiva, qualidade 88. A ampliação usa a captura original.",
+      "width": 480,
+      "height": 300,
+      "bytes": 13532,
+      "sha256": "51a0edf2b0ac88ee7ef1a2283cbbb7c2c0045d81a26d714b3e11d563999bd180"
+    },
+    {
+      "file": "assets/previews/demo-clientflow-960.webp",
+      "source": "assets/previews/demo-clientflow.webp",
+      "description": "Miniatura WebP responsiva, qualidade 88. A ampliação usa a captura original.",
+      "width": 960,
+      "height": 600,
+      "bytes": 35924,
+      "sha256": "da192967c6b1f0bb234e2a449ba22fd3a8ba363a5193d514651fb7fb2fe6f48a"
+    },
+    {
+      "file": "assets/previews/demo-sales-intelligence-480.webp",
+      "source": "assets/previews/demo-sales-intelligence.webp",
+      "description": "Miniatura WebP responsiva, qualidade 88. A ampliação usa a captura original.",
+      "width": 480,
+      "height": 300,
+      "bytes": 17018,
+      "sha256": "0c94fd83451936f95bc051f75b3313d52427fb66aa5bd96b2d2ee67315cd16be"
+    },
+    {
+      "file": "assets/previews/demo-sales-intelligence-960.webp",
+      "source": "assets/previews/demo-sales-intelligence.webp",
+      "description": "Miniatura WebP responsiva, qualidade 88. A ampliação usa a captura original.",
+      "width": 960,
+      "height": 600,
+      "bytes": 42392,
+      "sha256": "d27eb01a1cba52d7cdd4763025287e320056332f1ca47574b1daee4e1c99751b"
     }
   ]
 }

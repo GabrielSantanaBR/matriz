@@ -7,6 +7,7 @@ const examples = [
 ];
 const currency = new Intl.NumberFormat("pt-BR", {style:"currency", currency:"BRL"});
 const controls = ["budget", "cpc", "rate", "close"].map(byId);
+const proposal = new URL(byId("scenario-proposal").href);
 function update() {
   const [budget, cpc, rate, close] = controls.map(input => input.valueAsNumber);
   const clicks = Math.floor(budget / cpc);
@@ -17,8 +18,6 @@ function update() {
     controls[i].setAttribute("aria-valuetext", value);
   });
   for (const [id, value] of Object.entries({clicks, leads, sales})) byId(id).textContent = value.toLocaleString("pt-BR");
-  const proposal = new URL("../../../contact.html", document.baseURI);
-  proposal.searchParams.set("service", "trafego");
   proposal.searchParams.set("project", "Tráfego pago para " + byId("sector").value.toLocaleLowerCase("pt-BR"));
   proposal.searchParams.set("plan", currency.format(budget) + " por mês em mídia");
   byId("scenario-proposal").href = proposal.href;
