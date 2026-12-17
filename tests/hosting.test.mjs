@@ -36,6 +36,30 @@ test('production serves identical HTML over Brotli, gzip and plain HTTP and reva
   assert.equal(await check.text(), '');
 });
 
+test('the sharing address serves the home directly with a separate Open Graph URL and cache entry', async () => {
+  const host = 'https://matriz.up.railway.app';
+  const headers = { 'User-Agent': 'WhatsApp/2.26 A' };
+  const rootResponse = await fetch(base, { headers });
+  const home = await rootResponse.text();
+  const alias = await fetch(base + '/inicio', { headers, redirect: 'manual' });
+  assert.equal(alias.status, 200);
+  assert.notEqual(alias.headers.get('etag'), rootResponse.headers.get('etag'));
+  const html = await alias.text();
+  assert.ok(html.includes('property="og:url" content="' + host + '/inicio"'));
+  assert.equal(html.replace(host + '/inicio"', host + '/"'), home);
+  assert.equal(await (await fetch(base + '/?v=cartao')).text(), home);
+  const cover = new URL(html.match(/property="og:image" content="([^"]+)"/)[1]);
+  assert.equal(cover.origin, host);
+  assert.equal(cover.pathname, '/assets/brand/matriz-cartao.jpg');
+  for (const [path, mime] of [[cover.pathname+cover.search, 'image/jpeg'], ['/assets/brand/matriz-share.png', 'image/png']]) {
+    const image = await fetch(base+path, { headers });
+    assert.equal(image.status, 200);
+    assert.equal(image.headers.get('content-type'), mime);
+    assert.equal(image.headers.get('cache-control'), 'no-cache');
+    assert.deepEqual(Buffer.from(await image.arrayBuffer()), await readFile(new URL(path.slice(1), root)));
+  }
+});
+
 test('only matching versions get immutable caching, including under the Pages prefix', async () => {
   const html = await readFile(new URL('index.html', root), 'utf8');
   const paths = html.match(/assets\/(?:css|js)\/[\w.-]+\?v=[a-f0-9]+/g);

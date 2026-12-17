@@ -29,7 +29,8 @@ createServer(async (req, res) => {
       res.end();
       return;
     }
-    let directory = root, name = pathname.replace(/^\/+/, '') || 'index.html';
+    const shareHome = pathname === '/inicio';
+    let directory = root, name = shareHome ? 'index.html' : pathname.replace(/^\/+/, '') || 'index.html';
     let mock = false;
     if (name === '__qa/' || name === '__qa/index.html') name = 'tests/browser/index.html';
     else if (name === '__qa/harness.js') name = 'tests/browser/harness.js';
@@ -54,7 +55,7 @@ createServer(async (req, res) => {
     }
     const contentType = types[extname(file)] || 'application/octet-stream';
     if (isProduction) {
-      await servePublicFile(req, res, file, contentType, url.searchParams.get('v'));
+      await servePublicFile(req, res, file, contentType, url.searchParams.get('v'), shareHome);
       return;
     }
     let body = await readFile(file);

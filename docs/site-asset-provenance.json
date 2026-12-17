@@ -52,11 +52,11 @@
     {
       "file": "assets/brand/matriz-share.png",
       "source": "assets/brand/logo-matriz.png",
-      "description": "Capa anterior, preservada para links antigos.",
+      "description": "Cartão atual no endereço PNG usado nas primeiras prévias da MATRIZ.",
       "width": 1200,
       "height": 630,
-      "bytes": 105138,
-      "sha256": "69c76e75ee7674a52a4cf5ac494036e81b2fd339e942a37037e6e5554373b696"
+      "bytes": 77328,
+      "sha256": "3db94a4d19501089f0f753b0bce3b9434babe6a9af4daefa58fd8cb41ea5d8a9"
     },
     {
       "file": "assets/previews/finance-manager-anon-480.webp",

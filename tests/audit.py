@@ -209,6 +209,8 @@ brand_card = 'assets/brand/matriz-cartao.jpg'
 card = next(item for item in derived['assets'] if item['file'] == brand_card)
 require((card['width'],card['height']) == (1600,840) and card['bytes'] < 250_000, 'Keep the shared card large and lightweight')
 require((PUBLIC/brand_card).read_bytes().startswith(b'\xff\xd8\xff'), 'The shared card must be a JPEG')
+legacy = (PUBLIC/'assets/brand/matriz-share.png').read_bytes()
+require(legacy[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',legacy[16:24])==(1200,630), 'Older link previews still need a PNG')
 require(len(home.matching('meta',property='og:description')[0]['content']) <= 80, 'Keep the home link description short')
 for page in pages.values():
     demo = guided_pages.get(page.path.name)
@@ -221,7 +223,12 @@ for page in pages.values():
     require((PUBLIC/share_image).is_file(), f'{page.path.name}: missing share image')
     require(page.matching('meta',property='og:image:type',content=mime), f'{page.path.name}: wrong share image type')
     require(page.matching('meta',name='twitter:card',content='summary_large_image'), f'{page.path.name}: missing large preview')
-    require(page.matching('meta',property='og:image',content=BASE+share_image) and page.matching('meta',name='twitter:image',content=BASE+share_image), f'{page.path.name}: wrong sharing image')
+    share_url = BASE + share_image
+    if share_image == brand_card:
+        share_url += '?v=' + card['sha256'][:12]
+    for prop in ['og:image', 'og:image:secure_url']:
+        require([tag.get('content') for tag in page.matching('meta',property=prop)] == [share_url], f'{page.path.name}: wrong {prop}')
+    require(page.matching('meta',name='twitter:image',content=share_url), f'{page.path.name}: wrong Twitter image')
     require(page.matching('meta',property='og:image:width',content=str(width)) and page.matching('meta',property='og:image:height',content=str(height)), f'{page.path.name}: wrong share dimensions')
     if demo:
         require(page.matching('a',href=demo['demo']) and page.matching('button',id='copy-project'), f'{page.path.name}: missing demo actions')

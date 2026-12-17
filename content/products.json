@@ -7,8 +7,8 @@
     "service": "financeiro",
     "eyebrow": "Dinheiro organizado",
     "headline": "Entenda o que entra, o que sai e o que sobra.",
-    "summary": "Reúna receitas, despesas, contas e relatórios para acompanhar o dinheiro do seu negócio.",
-    "fit": "Para quem precisa centralizar os lançamentos e acompanhar o caixa com mais clareza.",
+    "summary": "Registre entradas e saídas, veja as contas a vencer e confira o saldo de cada mês.",
+    "fit": "Para equipes que registram pagamentos e precisam conferir o caixa sem reunir várias planilhas.",
     "decision": "Faz sentido quando os lançamentos precisam ficar organizados em um lugar e o controle envolve diferentes pessoas ou rotinas.",
     "features": [
       "Receitas, despesas e contas",
@@ -54,7 +54,7 @@
     "service": "web",
     "eyebrow": "Sua marca bem apresentada",
     "headline": "Mostre seu negócio. Facilite o próximo contato.",
-    "summary": "Apresente sua marca, produtos e serviços em um site pensado para quem visita pelo celular ou computador.",
+    "summary": "Mostre seus serviços, receba pedidos pelo WhatsApp ou venda pelo site com um catálogo próprio.",
     "fit": "Para lojas, prestadores de serviço e profissionais que precisam de uma presença própria na internet.",
     "decision": "Faz sentido quando seu cliente precisa encontrar suas informações, conhecer seu trabalho e saber como entrar em contato.",
     "features": [
@@ -102,7 +102,7 @@
     "service": "sistemas",
     "eyebrow": "A operação no lugar",
     "headline": "Organize o trabalho do jeito que o seu negócio funciona.",
-    "summary": "Organize clientes, agenda e processos em sistemas para academias, barbearias e outros negócios.",
+    "summary": "Da ficha do cliente ao agendamento, sua equipe acompanha cada atendimento no mesmo painel.",
     "fit": "Para quem precisa coordenar atendimentos, equipe ou uma rotina que já ficou difícil de controlar manualmente.",
     "decision": "Faz sentido quando várias pessoas participam da operação e precisam consultar ou atualizar as mesmas informações.",
     "features": [
@@ -151,7 +151,7 @@
     "service": "planilhas",
     "eyebrow": "Controle para o dia a dia",
     "headline": "Preencha com facilidade. Enxergue as informações que importam.",
-    "summary": "Controle gastos, vendas, custos e preços com planilhas organizadas para a sua rotina.",
+    "summary": "Calcule os custos de um produto, defina a margem e confira quanto cobrar por unidade.",
     "fit": "Para quem quer um controle direto, com tabelas, cálculos e gráficos fáceis de acompanhar.",
     "decision": "Pode ser um bom primeiro passo quando você quer organizar uma rotina simples e ainda não precisa de um sistema com vários usuários e permissões.",
     "features": [

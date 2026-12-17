@@ -32,8 +32,6 @@ for(const size of (buildAll?[32,180,192]:[])){
  await record(file,original,'Ícone derivado da logo oficial, sem redesenho.');
 }
 if (!trafficOnly && !previewsOnly) {
- // Keep the original URL available for already shared links.
- await record('assets/brand/matriz-share.png',original,'Capa anterior, preservada para links antigos.');
  const {createCanvas,GlobalFonts,loadImage}=require('@napi-rs/canvas');
  const font=path.join(root,'assets/fonts/space-grotesk-600.woff2');
  if (!GlobalFonts.registerFromPath(font,'Matriz')) throw new Error('Missing Space Grotesk');
@@ -87,6 +85,12 @@ if (!trafficOnly && !previewsOnly) {
   [.38,'#ffc3840a'],[.67,'#00000000'],[.8,'#00000b18'],[1,'#00000b21']]);
  ctx.fillRect(0,0,width,height);
  const {data}=ctx.getImageData(0,0,width,height);
+ // Older previews can still fetch the PNG by its original name. Use the same
+ // composition before adding grain, which is expensive to store losslessly.
+ const legacy='assets/brand/matriz-share.png';
+ await sharp(Buffer.from(data.buffer),{raw:{width,height,channels:4}})
+  .resize(1200,630).removeAlpha().png({palette:true,dither:0,compressionLevel:9}).toFile(path.join(root,legacy));
+ await record(legacy,original,'Cartão atual no endereço PNG usado nas primeiras prévias da MATRIZ.');
  let seed=421;
  function random() {
   seed=(Math.imul(1664525,seed)+1013904223)>>>0;

@@ -14,7 +14,7 @@
 }
 .proposal-intro { grid-area: intro; }
 .proposal-intro h1 {
-  font-size: clamp(3rem, 6.2vw, 5.7rem);
+  font-size: clamp(2.6rem, 5.4vw, 4.65rem);
   line-height: .99;
   letter-spacing: -.06em;
 }
@@ -28,7 +28,7 @@
   text-decoration: underline;
   text-underline-offset: 5px;
 }
-.proposal-followup { grid-area: followup; max-width: 43ch; padding: clamp(20px, 2.8vw, 34px); background: #211e1a; border-radius: 10px; }
+.proposal-followup { grid-area: followup; max-width: 43ch; padding-block: .9rem; }
 .proposal-followup h2 { font: 600 1.3rem/1.25 var(--display); margin: 22px 0 6px; }
 .proposal-signature { display: flex; align-items: center; gap: 12px; }
 .proposal-signature img { flex: 0 0 44px; border-radius: 8px; background: var(--carbon); }
@@ -39,10 +39,10 @@
   grid-area: form;
   min-width: 0;
   margin: 0;
-  padding: clamp(20px, 3.4vw, 48px);
+  padding: clamp(18px, 2.75vw, 40px);
   border: 0;
   border-radius: 8px;
-  background: #f5f1e9;
+  background: var(--paper);
   color: #23211f;
   color-scheme: light;
   container-type: inline-size;
@@ -91,13 +91,12 @@
 .proposal-layout .form-status { margin-top: 10px; min-height: 0; color: #3e372f; }
 .proposal-layout .form-status:empty { margin: 0; }
 .proposal-layout .form-error, .proposal-layout .form-status:is([data-state=error],[data-state=offline]) { color: #8f301b; }
-.page-prices .proposal-points {
-  padding: clamp(18px, 3vw, 36px);
-  border-radius: 6px;
-  background: #f5f1e9;
-}
-.page-prices .proposal-points dt { color: #29241f; }
-.page-prices .proposal-points dd { color: #514c45; }
+.page-prices .purchase-layout { display: block; }
+.page-prices .proposal-points { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1.8rem 4rem; margin-top: 2rem; max-width: none; }
+.page-prices .proposal-points > div { padding: 0; }
+.page-prices .proposal-points dd { max-width: 50ch; }
+.page-prices .purchase-page .case-section:not(.guide-layout) { padding-block: clamp(2.25rem,4vw,4.4rem); }
+@media (max-width: 680px) { .page-prices .proposal-points { grid-template-columns: 1fr; gap: 1.5rem; } }
 .proposal-send { margin-top: 10px; }
 .proposal-layout .proposal-send h2 { margin-bottom: 7px; }
 .proposal-delivery { margin: 0; color: #453c32; line-height: 1.55; }
@@ -148,14 +147,14 @@
 .guide-layout > div:first-child > p { margin-top: 14px; max-width: 36ch; }
 .guide-options { min-width: 0; }
 .guide-item { margin: 0 0 5px; border-radius: 6px; }
-.guide-item[open] { background: #211e1b; }
+.guide-item[open] { background: var(--graphite); }
 .guide-item summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 52px; padding: 12px 18px; color: var(--white); cursor: pointer; font: 600 clamp(1.05rem,2.1vw,1.35rem)/1.4 var(--display); list-style: none; }
 .guide-item summary::-webkit-details-marker { display: none; }
 .guide-item summary::after { content: '+'; color: var(--hot); }
 .guide-item[open] summary::after { content: '−'; }
-.guide-item summary:hover { background-color: #332920; border-radius: 6px; }
+.guide-item summary:hover { background-color: #272827; border-radius: 6px; }
 .guide-body { padding: 0 18px 20px; }
-.guide-body h3 { margin: 14px 0 3px; font-size: 1rem; color: #ffac79; }
+.guide-body h3 { margin: 14px 0 3px; font-size: 1rem; color: var(--hot); }
 .guide-body > p { max-width: 58ch; }
 .guide-body .actions { margin-top: 20px; }
 .guide-section-title { margin-bottom: 24px; }

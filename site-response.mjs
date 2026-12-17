@@ -29,11 +29,19 @@ const compressBrotli = promisify(brotliCompress);
 const compressGzip = promisify(gzip);
 const files = new Map();
 
-async function prepareFile(file) {
+async function prepareFile(file, shareHome) {
   const extension = extname(file);
   const source = await readFile(file);
-  const body = ['.html', '.xml', '.txt', '.webmanifest'].includes(extension)
+  let body = ['.html', '.xml', '.txt', '.webmanifest'].includes(extension)
     ? publicText(source, true) : source;
+  // Serve the same home at /inicio without redirecting previews to an older
+  // cached URL. Keep the search canonical and relative navigation unchanged.
+  if (shareHome) {
+    body = Buffer.from(body.toString('utf8').replace(
+      'property="og:url" content="https://matriz.up.railway.app/"',
+      'property="og:url" content="https://matriz.up.railway.app/inicio"'
+    ));
+  }
   const digest = createHash('sha256').update(body).digest('hex');
   const variants = { identity: body };
   if (body.length >= 512 && /\.(html|css|m?js|svg|xml|txt|json|webmanifest)$/.test(extension)) {
@@ -42,22 +50,25 @@ async function prepareFile(file) {
       compressGzip(body),
     ]);
   }
-  return { extension, digest, variants };
+  const shareImage = /[/\\]brand[/\\]matriz-(?:cartao\.jpg|share\.png)$/.test(file);
+  return { extension, digest, variants, shareImage };
 }
 
 // The production filesystem is fixed per deployment. Share in-flight reads and
 // encodings by resolved filename, independently of campaigns and query strings.
-function loadFile(file) {
-  if (!files.has(file)) {
-    files.set(file, prepareFile(file).catch(error => {
-      files.delete(file);
+function loadFile(file, shareHome) {
+  const key = shareHome ? 'share-home' : file;
+  if (!files.has(key)) {
+    files.set(key, prepareFile(file, shareHome).catch(error => {
+      files.delete(key);
       throw error;
     }));
   }
-  return files.get(file);
+  return files.get(key);
 }
 
 function cachePolicy(asset, version) {
+  if (asset.shareImage) return 'no-cache';
   if (/^\.(css|m?js)$/.test(asset.extension) && version === asset.digest.slice(0, 12)) {
     return 'public, max-age=31536000, immutable';
   }
@@ -86,8 +97,8 @@ function selectEncoding(header, variants) {
   if ((weights.get('identity') ?? weights.get('*')) !== 0) return 'identity';
 }
 
-export async function servePublicFile(req, res, file, contentType, version) {
-  const asset = await loadFile(file);
+export async function servePublicFile(req, res, file, contentType, version, shareHome = false) {
+  const asset = await loadFile(file, shareHome);
   const encoding = selectEncoding(req.headers['accept-encoding'], asset.variants);
   if (!encoding) {
     res.writeHead(406, { Vary: 'Accept-Encoding', 'Cache-Control': 'no-store' });
