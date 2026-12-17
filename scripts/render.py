@@ -98,17 +98,24 @@ def footer(active):
 def write_page(path,title,description,body,*,noindex=False,contact=False,showcase=None):
     url=BASE+('' if path=='index.html' else path)
     csp="default-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'none'; font-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src "+("https://api.web3forms.com" if contact else "'none'")+"; form-action "+("https://api.web3forms.com" if contact else "'none'")+"; upgrade-insecure-requests"
-    share_url = BASE + (showcase['share_image'] if showcase else 'assets/brand/matriz-share.png')
-    share_width, share_height = (showcase['image_width'], showcase['image_height']) if showcase else (1200, 630)
-    brand_alt = "MATRIZ — Seu negócio. Próximo nível. Sistema financeiro, sites, sistemas para negócios e planilhas de controle."
-    share_alt = e(showcase['image_alt']) if showcase else brand_alt
-    if path==TRAFFIC['page']:
-        share_url=BASE+'assets/brand/trafego-share.png'
-        share_alt='MATRIZ — Tráfego pago no Google. Gestão de campanhas de pesquisa.'
+    share_description = 'Teste nossos projetos e simule uma campanha no Google.' if path=='index.html' else description
+    if showcase:
+        share_url = BASE + showcase['share_image']
+        share_width, share_height = showcase['image_width'], showcase['image_height']
+        share_alt = showcase['image_alt']
+    elif path==TRAFFIC['page']:
+        share_url = BASE + 'assets/brand/trafego-share.png'
+        share_width, share_height = 1200, 630
+        share_alt = 'MATRIZ — Tráfego pago no Google. Gestão de campanhas de pesquisa.'
+    else:
+        share_url = BASE + 'assets/brand/matriz-cartao.jpg'
+        share_width, share_height = 1600, 840
+        share_alt = 'Cartão grafite com a chama e o nome MATRIZ sobre fundo laranja.'
+    share_type = {'.jpg':'image/jpeg', '.png':'image/png'}[Path(share_url).suffix]
     html=f'''<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="{csp}"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#0A0B0D"><meta name="color-scheme" content="dark"><meta name="robots" content="{'noindex,follow' if noindex else 'index,follow'}"><title>{e(title)}</title><meta name="description" content="{e(description)}"><link rel="canonical" href="{url}">
-<meta property="og:locale" content="pt_BR"><meta property="og:type" content="website"><meta property="og:site_name" content="MATRIZ"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{share_url}"><meta property="og:image:width" content="{share_width}"><meta property="og:image:height" content="{share_height}"><meta property="og:image:alt" content="{share_alt}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(description)}"><meta name="twitter:image" content="{share_url}">
-<meta name="twitter:image:alt" content="{share_alt}"><link rel="icon" href="assets/brand/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/brand/icon-180.png" sizes="180x180"><link rel="preload" href="assets/fonts/space-grotesk-600.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin><link rel="manifest" href="site.webmanifest"><link rel="stylesheet" href="{asset("assets/css/matriz.css")}"><script src="{asset("assets/js/site.js")}" defer></script>{f'<script src="{asset("assets/js/contact-bundle.js")}" defer></script>' if contact else ''}{f'<script src="{asset("assets/js/preview.js")}" defer></script>' if "data-preview" in body else ""}</head>
+<meta property="og:locale" content="pt_BR"><meta property="og:type" content="website"><meta property="og:site_name" content="MATRIZ"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(share_description)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{share_url}"><meta property="og:image:type" content="{share_type}"><meta property="og:image:width" content="{share_width}"><meta property="og:image:height" content="{share_height}"><meta property="og:image:alt" content="{e(share_alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(share_description)}"><meta name="twitter:image" content="{share_url}">
+<meta name="twitter:image:alt" content="{e(share_alt)}"><link rel="icon" href="assets/brand/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/brand/icon-180.png" sizes="180x180"><link rel="preload" href="assets/fonts/space-grotesk-600.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin><link rel="manifest" href="site.webmanifest"><link rel="stylesheet" href="{asset("assets/css/matriz.css")}"><script src="{asset("assets/js/site.js")}" defer></script>{f'<script src="{asset("assets/js/contact-bundle.js")}" defer></script>' if contact else ''}{f'<script src="{asset("assets/js/preview.js")}" defer></script>' if "data-preview" in body else ""}</head>
 <body class="page-{'home' if path == 'index.html' else path.removesuffix('.html')}" itemscope itemtype="https://schema.org/Organization"><meta itemprop="url" content="{BASE}">{nav(path)}<main id="main-content" tabindex="-1">{body}</main>{footer(path)}{preview_dialog() if "data-preview" in body else ""}</body></html>'''
     if showcase:
         html=html.replace('</head>',f'<link rel="stylesheet" href="{asset("assets/css/case-demo.css")}"><script src="{asset("assets/js/case-demo.js")}" defer></script></head>')

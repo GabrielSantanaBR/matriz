@@ -52,7 +52,7 @@
     {
       "file": "assets/brand/matriz-share.png",
       "source": "assets/brand/logo-matriz.png",
-      "description": "Arte de compartilhamento composta por código, com a logo oficial e mensagem do site.",
+      "description": "Capa anterior, preservada para links antigos.",
       "width": 1200,
       "height": 630,
       "bytes": 105138,
@@ -246,6 +246,15 @@
       "height": 600,
       "bytes": 42392,
       "sha256": "d27eb01a1cba52d7cdd4763025287e320056332f1ca47574b1daee4e1c99751b"
+    },
+    {
+      "file": "assets/brand/matriz-cartao.jpg",
+      "source": "assets/brand/logo-matriz.png",
+      "description": "Cartão da MATRIZ com símbolo oficial e tipografia Space Grotesk do site.",
+      "width": 1600,
+      "height": 840,
+      "bytes": 140086,
+      "sha256": "fc5935e8b6bab77cf6eaf583ae297d05ac46708394c6a7157cf8ba9d59f2611f"
     }
   ]
 }

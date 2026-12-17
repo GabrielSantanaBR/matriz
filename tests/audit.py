@@ -205,13 +205,22 @@ for item in derived['assets']:
     require(hashlib.sha256(data).hexdigest()==item['sha256'], f'Altered responsive asset: {item["file"]}')
     require(item['bytes']==len(data), f'Asset size mismatch: {item["file"]}')
 guided_pages = {p['page']: p for p in projects if p.get('guided_demo')}
+brand_card = 'assets/brand/matriz-cartao.jpg'
+card = next(item for item in derived['assets'] if item['file'] == brand_card)
+require((card['width'],card['height']) == (1600,840) and card['bytes'] < 250_000, 'Keep the shared card large and lightweight')
+require((PUBLIC/brand_card).read_bytes().startswith(b'\xff\xd8\xff'), 'The shared card must be a JPEG')
+require(len(home.matching('meta',property='og:description')[0]['content']) <= 80, 'Keep the home link description short')
 for page in pages.values():
     demo = guided_pages.get(page.path.name)
-    share_image = demo['share_image'] if demo else 'assets/brand/matriz-share.png'
+    share_image = demo['share_image'] if demo else brand_card
+    width, height = (demo['image_width'], demo['image_height']) if demo else (card['width'],card['height'])
     if page.path.name == 'trafego-pago.html':
         share_image = 'assets/brand/trafego-share.png'
-    width, height = (demo['image_width'], demo['image_height']) if demo else (1200, 630)
+        width, height = 1200, 630
+    mime = 'image/jpeg' if share_image.endswith('.jpg') else 'image/png'
     require((PUBLIC/share_image).is_file(), f'{page.path.name}: missing share image')
+    require(page.matching('meta',property='og:image:type',content=mime), f'{page.path.name}: wrong share image type')
+    require(page.matching('meta',name='twitter:card',content='summary_large_image'), f'{page.path.name}: missing large preview')
     require(page.matching('meta',property='og:image',content=BASE+share_image) and page.matching('meta',name='twitter:image',content=BASE+share_image), f'{page.path.name}: wrong sharing image')
     require(page.matching('meta',property='og:image:width',content=str(width)) and page.matching('meta',property='og:image:height',content=str(height)), f'{page.path.name}: wrong share dimensions')
     if demo:

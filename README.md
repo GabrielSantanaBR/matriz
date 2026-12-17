@@ -45,6 +45,8 @@ As prévias podem ser ampliadas em um visualizador nativo, com zoom, fechamento 
 
 `scripts/site-assets.mjs` gera os ícones, as versões responsivas das imagens e a arte de compartilhamento, preservando os originais. O cabeçalho usa uma logo WebP de 5.092 bytes, em vez do PNG de 441.201 bytes. A procedência está em `docs/site-asset-provenance.json`. CSS e JavaScript recebem identificadores de conteúdo para atualização do cache.
 
+A capa padrão dos links é `assets/brand/matriz-cartao.jpg` (1600 × 840). A página de tráfego pago e as demonstrações guiadas têm capas próprias. Para regenerar as capas da marca e de tráfego, execute `node scripts/site-assets.mjs --share-only` com `sharp` e `@napi-rs/canvas` disponíveis. A publicação usa os arquivos já gerados.
+
 O formulário apresenta os erros junto aos campos, revela informações opcionais inválidas, indica o número de caracteres e orienta tentativas offline ou repetidas. Uma falha preserva o texto; uma confirmação de sucesso é necessária antes de mostrar a página de agradecimento. Não são armazenados rascunhos com dados pessoais.
 
 ## Desenvolvimento

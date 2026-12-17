@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const require=createRequire(path.join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES,'package.json'));
+const require=createRequire(path.join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES || root,'package.json'));
 const sharp=require('sharp');
 const original='assets/brand/logo-matriz.png';
 const logo=await fs.readFile(path.join(root,original));
@@ -32,22 +32,74 @@ for(const size of (buildAll?[32,180,192]:[])){
  await record(file,original,'Ícone derivado da logo oficial, sem redesenho.');
 }
 if (!trafficOnly && !previewsOnly) {
-const image=await sharp(logo).resize(374).png().toBuffer();
-const share=Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
-<rect width="1200" height="630" fill="#0A0B0D"/>
-<rect x="64" y="65" width="7" height="30" fill="#FF402E"/>
-<text x="89" y="91" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" font-weight="600" letter-spacing="5" fill="#F2F1ED">MATRIZ</text>
-<text x="64" y="240" font-family="DejaVu Sans,Arial,sans-serif" font-size="60" font-weight="600" letter-spacing="-2" fill="#F2F1ED">Seu negócio.</text>
-<text x="64" y="318" font-family="DejaVu Sans,Arial,sans-serif" font-size="60" font-weight="600" letter-spacing="-2" fill="#FF8A45">Próximo nível.</text>
-<text x="66" y="406" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" fill="#ABB1B8">Sistema financeiro, sites,</text>
-<text x="66" y="442" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" fill="#ABB1B8">sistemas para negócios e planilhas de controle.</text>
-<image x="750" y="111" width="374" height="374" href="data:image/png;base64,${image.toString('base64')}"/>
-<path d="M64 531H1136" stroke="#303237"/>
-<text x="66" y="579" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" fill="#ABB1B8">Quatro produtos. Um próximo passo para o seu negócio.</text>
-</svg>`);
-const shareFile='assets/brand/matriz-share.png';
- await sharp(share).png().toFile(path.join(root,shareFile));
- await record(shareFile,original,'Arte de compartilhamento composta por código, com a logo oficial e mensagem do site.');
+ // Keep the original URL available for already shared links.
+ await record('assets/brand/matriz-share.png',original,'Capa anterior, preservada para links antigos.');
+ const {createCanvas,GlobalFonts,loadImage}=require('@napi-rs/canvas');
+ const font=path.join(root,'assets/fonts/space-grotesk-600.woff2');
+ if (!GlobalFonts.registerFromPath(font,'Matriz')) throw new Error('Missing Space Grotesk');
+ const width=1600, height=840;
+ const canvas=createCanvas(width,height), ctx=canvas.getContext('2d');
+ function gradient(x1,y1,x2,y2,stops) {
+  const paint=ctx.createLinearGradient(x1,y1,x2,y2);
+  for(const [offset,color] of stops) paint.addColorStop(offset,color);
+  return paint;
+ }
+ ctx.fillStyle=gradient(50,50,1400,790,[[0,'#ff904a'],[.4,'#fa7331'],[1,'#ea5120']]);
+ ctx.fillRect(0,0,width,height);
+
+ // Draw the stack and its print in the same tilted coordinate system.
+ ctx.save();
+ ctx.translate(width/2,403);
+ ctx.rotate(-.095);
+ function card(color,depth) {
+  ctx.fillStyle=color;
+  ctx.fillRect(-696+depth*.17,-382+depth,1392,764);
+ }
+ ctx.shadowColor='#1d0e00a6';
+ ctx.shadowBlur=40;
+ ctx.shadowOffsetX=5;
+ ctx.shadowOffsetY=44;
+ card('#120b05',21);
+ ctx.shadowColor='#0c0704df';
+ ctx.shadowBlur=12;
+ ctx.shadowOffsetX=3;
+ ctx.shadowOffsetY=11;
+ card('#221810',21);
+ ctx.shadowColor='transparent';
+ const edge=gradient(0,-382,0,382,[[0,'#32302e'],[1,'#1b1816']]);
+ for(const depth of [21,14,7]) {
+  card('#110f0f',depth);
+  card(edge,depth-2);
+  card('#45413c',depth-6);
+ }
+ card(gradient(0,-480,620,360,[[0,'#32312f'],[.58,'#1b1b1b'],[1,'#101012']]),0);
+
+ const mark=await loadImage(await sharp(logo).trim().resize({height:474}).png().toBuffer());
+ ctx.drawImage(mark,-605,-255);
+ ctx.font='600 221px Matriz';
+ ctx.letterSpacing='18px';
+ ctx.fillStyle='#faf7ee';
+ ctx.fillText('MATRIZ',-278,77);
+ ctx.restore();
+
+ // A fixed seed keeps the matte paper texture identical on every export.
+ ctx.fillStyle=gradient(0,0,910,640,[[0,'#00000077'],[.08,'#0000006b'],[.17,'#00000002'],
+  [.38,'#ffc3840a'],[.67,'#00000000'],[.8,'#00000b18'],[1,'#00000b21']]);
+ ctx.fillRect(0,0,width,height);
+ const {data}=ctx.getImageData(0,0,width,height);
+ let seed=421;
+ function random() {
+  seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+  return seed/2**32;
+ }
+ for(let i=0;i<data.length;i+=4) {
+  const grain=(random()+random()+random()-1.5)*8;
+  for(let channel=0;channel<3;channel++) data[i+channel]+=grain;
+ }
+ const shareFile='assets/brand/matriz-cartao.jpg';
+ await sharp(Buffer.from(data.buffer),{raw:{width,height,channels:4}})
+  .jpeg({quality:85,mozjpeg:true,chromaSubsampling:'4:4:4'}).toFile(path.join(root,shareFile));
+ await record(shareFile,original,'Cartão da MATRIZ com símbolo oficial e tipografia Space Grotesk do site.');
 }
 
 if (!previewsOnly) {
