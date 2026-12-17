@@ -102,6 +102,9 @@
 .proposal-layout .proposal-send h2 { margin-bottom: 7px; }
 .proposal-delivery { margin: 0; color: #453c32; line-height: 1.55; }
 .proposal-layout .proposal-send .consent-note { margin: 8px 0 16px; font-size: .82rem; }
+@container (max-width: 470px) {
+  #campaign-fields .field-row { grid-template-columns: minmax(0, 1fr); }
+}
 @container (max-width: 378px) {
   .proposal-layout .field-row { display: grid; grid-template-columns: minmax(0, 1fr); }
   .proposal-channels > button { width: 100%; }

@@ -42,11 +42,26 @@ function proposalBudget(fields) {
   const amount = cleanText(fields.budget, 100);
   return amount && fields.service === 'trafego' ? amount + ' (verba mensal para anúncios no Google)' : amount;
 }
+function campaignDetails(fields) {
+  if (fields.service !== 'trafego') return {};
+  const details = {};
+  for (const [key, label, limit] of [
+    ['areas', 'Regiões de interesse', 150],
+    ['priority', 'Prioridade', 40],
+    ['channel', 'Canal para pedidos', 40],
+    ['maps', 'Já aparece no Google Maps', 20],
+  ]) {
+    const value = cleanText(fields[key], limit);
+    if (value) details[label] = value;
+  }
+  return details;
+}
 function proposalChat(fields, studioNumber) {
   const lines = [
     'Olá, MATRIZ! Sou ' + cleanText(fields.name, 80) + ' e gostaria de uma proposta.',
     'Serviço: ' + SERVICE_LABELS[fields.service],
     'Meu pedido: ' + cleanText(fields.message),
+    ...Object.entries(campaignDetails(fields)).map(([label, value]) => label + ': ' + value),
     'E-mail para retorno: ' + cleanText(fields.email, 160)
   ];
   for (const [key, label, limit] of [['company','Empresa',100], ['phone','WhatsApp',25]]) {
@@ -61,6 +76,7 @@ function proposalChat(fields, studioNumber) {
 }
 function createPayload(fields, accessKey) {
   const payload = {access_key:accessKey,subject:'Novo contato — MATRIZ',from_name:'Site MATRIZ',name:cleanText(fields.name,80),email:cleanText(fields.email,160),Empresa:cleanText(fields.company,100),WhatsApp:cleanText(fields.phone,25),Projeto:SERVICE_LABELS[fields.service] || 'Outro',Investimento:proposalBudget(fields),message:cleanText(fields.message),botcheck:''};
+  Object.assign(payload, campaignDetails(fields));
   const reply = customerChat(fields);
   if (reply) payload['Atender cliente no WhatsApp'] = reply;
   return payload;
@@ -113,12 +129,16 @@ if (form) {
     web: 'Tenho uma confeitaria e quero que o cliente veja os sabores e peça pelo WhatsApp.',
     sistemas: 'Tenho um pet shop e preciso reunir os clientes, as propostas e os horários.',
     planilhas: 'Quero calcular o preço dos meus produtos a partir do custo e da margem.',
-    trafego: 'Quero divulgar meus serviços de reforma para quem pesquisa na minha cidade.',
+    trafego: 'Vendo placas de drywall e também faço instalações. Quero priorizar a venda de materiais.',
   };
   const whatsapp = document.getElementById('whatsapp-contact');
+  const campaign = document.getElementById('campaign-fields');
   const serviceCopy = [...document.querySelectorAll('[data-traffic-copy]')].map(node => [node, node.textContent]);
   const updateService = () => {
     const value = serviceField.value;
+    if (campaign) {
+      campaign.disabled = campaign.hidden = value !== 'trafego';
+    }
     for (const [node, original] of serviceCopy) {
       node.textContent = value === 'trafego' ? node.dataset.trafficCopy : original;
     }

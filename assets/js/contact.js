@@ -35,12 +35,16 @@ if (form) {
     web: 'Tenho uma confeitaria e quero que o cliente veja os sabores e peça pelo WhatsApp.',
     sistemas: 'Tenho um pet shop e preciso reunir os clientes, as propostas e os horários.',
     planilhas: 'Quero calcular o preço dos meus produtos a partir do custo e da margem.',
-    trafego: 'Quero divulgar meus serviços de reforma para quem pesquisa na minha cidade.',
+    trafego: 'Vendo placas de drywall e também faço instalações. Quero priorizar a venda de materiais.',
   };
   const whatsapp = document.getElementById('whatsapp-contact');
+  const campaign = document.getElementById('campaign-fields');
   const serviceCopy = [...document.querySelectorAll('[data-traffic-copy]')].map(node => [node, node.textContent]);
   const updateService = () => {
     const value = serviceField.value;
+    if (campaign) {
+      campaign.disabled = campaign.hidden = value !== 'trafego';
+    }
     for (const [node, original] of serviceCopy) {
       node.textContent = value === 'trafego' ? node.dataset.trafficCopy : original;
     }

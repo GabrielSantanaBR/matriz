@@ -39,11 +39,26 @@ function proposalBudget(fields) {
   const amount = cleanText(fields.budget, 100);
   return amount && fields.service === 'trafego' ? amount + ' (verba mensal para anúncios no Google)' : amount;
 }
+function campaignDetails(fields) {
+  if (fields.service !== 'trafego') return {};
+  const details = {};
+  for (const [key, label, limit] of [
+    ['areas', 'Regiões de interesse', 150],
+    ['priority', 'Prioridade', 40],
+    ['channel', 'Canal para pedidos', 40],
+    ['maps', 'Já aparece no Google Maps', 20],
+  ]) {
+    const value = cleanText(fields[key], limit);
+    if (value) details[label] = value;
+  }
+  return details;
+}
 export function proposalChat(fields, studioNumber) {
   const lines = [
     'Olá, MATRIZ! Sou ' + cleanText(fields.name, 80) + ' e gostaria de uma proposta.',
     'Serviço: ' + SERVICE_LABELS[fields.service],
     'Meu pedido: ' + cleanText(fields.message),
+    ...Object.entries(campaignDetails(fields)).map(([label, value]) => label + ': ' + value),
     'E-mail para retorno: ' + cleanText(fields.email, 160)
   ];
   for (const [key, label, limit] of [['company','Empresa',100], ['phone','WhatsApp',25]]) {
@@ -58,6 +73,7 @@ export function proposalChat(fields, studioNumber) {
 }
 export function createPayload(fields, accessKey) {
   const payload = {access_key:accessKey,subject:'Novo contato — MATRIZ',from_name:'Site MATRIZ',name:cleanText(fields.name,80),email:cleanText(fields.email,160),Empresa:cleanText(fields.company,100),WhatsApp:cleanText(fields.phone,25),Projeto:SERVICE_LABELS[fields.service] || 'Outro',Investimento:proposalBudget(fields),message:cleanText(fields.message),botcheck:''};
+  Object.assign(payload, campaignDetails(fields));
   const reply = customerChat(fields);
   if (reply) payload['Atender cliente no WhatsApp'] = reply;
   return payload;

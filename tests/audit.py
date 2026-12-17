@@ -16,11 +16,18 @@ class Page(HTMLParser):
     def __init__(self, path):
         super().__init__(convert_charrefs=True)
         self.path, self.ids, self.nodes, self.text, self.stack = path, set(), [], [], []
+        self.choices = {}
+        self.current_select = None
         self.feed(path.read_text())
         require(not self.stack, f'{path.name}: unclosed tags {self.stack}')
     def handle_starttag(self, tag, attrs):
         if tag not in {'area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr'}: self.stack.append(tag)
         a = dict(attrs)
+        if tag == 'select':
+            self.current_select = a.get('id')
+            self.choices[self.current_select] = []
+        if tag == 'option' and self.current_select is not None:
+            self.choices[self.current_select].append(a)
         self.nodes.append((tag, a))
         if a.get('id'):
             require(a['id'] not in self.ids, f'{self.path.name}: duplicate ID {a["id"]}')
@@ -31,6 +38,7 @@ class Page(HTMLParser):
             require({'noopener','noreferrer'} <= set(a.get('rel','').split()), f'{self.path.name}: unprotected external link')
         if tag == 'img': require(all(k in a for k in ['alt','width','height']), f'{self.path.name}: image needs alt/dimensions')
     def handle_endtag(self, tag):
+        if tag == 'select': self.current_select = None
         require(bool(self.stack) and self.stack[-1] == tag, f'{self.path.name}: invalid closing tag {tag}')
         if self.stack and self.stack[-1] == tag: self.stack.pop()
     def handle_startendtag(self, tag, attrs):
@@ -109,6 +117,16 @@ require(len(steps)==3 and sum('checked' in step for step in steps)==1, 'Ad journ
 for step in steps:
     require(traffic.matching('label', **{'for':step['id']}), 'Each stage needs a usable label')
 require({'gestao','investimento','relatorio','duvidas-trafego'} <= traffic.ids, 'Paid traffic needs scope, costs, report and FAQ')
+focus = traffic.matching('input', type='radio', name='foco')
+require(len(focus)==2 and sum('checked' in step for step in focus)==1, 'Ad focus needs two alternatives and one default')
+simulator = Page(PUBLIC/'assets/demos/trafego/index.html')
+scenarios = {a.get('data-example') for a in simulator.choices['sector'] if 'data-example' in a}
+require(scenarios == {'materiais','instalacao'}, 'Both campaign examples must be available in the simulator')
+for example in scenarios:
+    require(traffic.matching('a', href='assets/demos/trafego/?exemplo='+example), 'Campaign example needs a simulator link')
+    require(traffic.matching('label', **{'for':'foco-'+example}), 'Campaign example needs a label')
+for option in simulator.choices['sector']:
+    require(all(option.get(key) for key in ('data-query','data-headline','data-ad')), 'Each example needs its own search and ad')
 requests = [urlsplit(a['href']) for a in traffic.matching('a') if urlsplit(a['href']).path=='contact.html']
 require(requests and all(parse_qs(url.query).get('service')==['trafego'] for url in requests), 'All advertising proposal links must preserve the service')
 all_projects = json.loads((ROOT/'content/projects.json').read_text())
@@ -143,14 +161,19 @@ for name in ['index.html','prices.html','contact.html']:
 form = pages['contact.html']
 fields = {a.get('name'):a for t,a in form.nodes if t in ['input','textarea','select']}
 for key in ['name','email','service','message']: require(key in fields and 'required' in fields[key], f'Required field {key}')
-for key in ['phone','company','budget']: require(key in fields and 'required' not in fields[key], f'Field must remain optional: {key}')
+for key in ['phone','company','budget','areas','priority','channel','maps']: require(key in fields and 'required' not in fields[key], f'Field must remain optional: {key}')
+require(any('disabled' in a and 'hidden' in a for a in form.matching('fieldset', id='campaign-fields')), 'Campaign questions must be opt-in')
 for key,a in fields.items():
     if a.get('type') == 'hidden': continue
     require(form.matching('label',**{'for':a.get('id')}), f'Unlabeled field {key}')
-    if key not in ['service','botcheck']: require(a.get('maxlength'), f'Unbounded field {key}')
+    if key in form.choices:
+        choices = form.choices[key]
+        require(choices and choices[0].get('value') == '' and all('value' in option for option in choices), f'Invalid choices for {key}')
+    elif key != 'botcheck':
+        require(a.get('maxlength'), f'Unbounded field {key}')
 require('botcheck' in fields and fields['botcheck'].get('tabindex') == '-1', 'Honeypot missing or keyboard accessible')
 require(form.matching('p',id='form-status',role='status'), 'Accessible form status missing')
-service_values = {a.get('value') for a in form.matching('option')}
+service_values = {a.get('value') for a in form.choices['service']}
 require(service_values == {'','financeiro','web','sistemas','planilhas','trafego','outro'}, 'Contact needs four products, paid traffic and help')
 for page in pages.values():
     for a in page.matching('a'):
@@ -165,7 +188,7 @@ for css in (PUBLIC/'assets/css').glob('*.css'):
         require(target is not None and target.exists(), f'{css.name}: external or missing asset {value}')
     require('prefers-reduced-motion:reduce' in text, 'Reduced motion CSS missing')
 require('prefers-reduced-motion: reduce' in (PUBLIC/'assets/js/site.js').read_text(), 'Reduced motion JS missing')
-for js in [*(PUBLIC/'assets/js').glob('*.js'), ROOT/'server.mjs']:
+for js in [*(PUBLIC/'assets/js').glob('*.js'), PUBLIC/'assets/demos/trafego/simulador.js', ROOT/'server.mjs']:
     result = subprocess.run(['node','--check',str(js)],capture_output=True,text=True)
     require(result.returncode == 0, f'{js.name}: syntax {result.stderr}')
     require(not re.search(r'\.innerHTML\s*=|\beval\s*\(',js.read_text()), f'{js.name}: unsafe dynamic HTML/eval')

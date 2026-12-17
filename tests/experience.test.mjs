@@ -29,6 +29,45 @@ function documentFixture(){
 }
 const file=name=>readFileSync(new URL(`../assets/js/${name}`,import.meta.url),'utf8');
 
+test('campaign simulator keeps the selected example, computes an average and carries only the monthly budget to the proposal', async () => {
+  const {document,element}=documentFixture();
+  const sector=element('sector');
+  sector.options=[
+    {value:'Pet shop',dataset:{query:'banho e tosa'}},
+    {value:'Materiais de construção',dataset:{example:'materiais',query:'preço da placa de drywall'}},
+    {value:'Instalação de drywall',dataset:{example:'instalacao',query:'instalador de drywall no Rio'}},
+  ];
+  Object.defineProperty(sector,'value',{get(){return this.options[this.selectedIndex].value;}});
+  for (const id of ['query','headline','ad','daily-average','clicks','leads','sales','insight','reset']) element(id);
+  for (const [id,value] of Object.entries({budget:1000,cpc:2.5,rate:10,close:25})) {
+    const input=element(id);
+    input.defaultValue=input.value=String(value);
+    Object.defineProperty(input,'valueAsNumber',{get(){return Number(this.value);}});
+    element(id+'Out');
+  }
+  const link=element('scenario-proposal');
+  link.href='https://example.org/contact.html?service=trafego';
+  const script=readFileSync(new URL('../assets/demos/trafego/simulador.js',import.meta.url),'utf8');
+  runInNewContext(script,{document,URL,URLSearchParams,location:{search:'?exemplo=instalacao'}});
+  const get=id=>document.getElementById(id);
+  assert.equal(get('query').textContent,sector.options[2].dataset.query);
+  assert.match(get('daily-average').textContent,/32,89/);
+  assert.equal(get('leads').textContent,'40');
+  sector.selectedIndex=1;
+  await sector.emit('change');
+  get('budget').value='1500';
+  await get('budget').emit('input');
+  const proposal=new URL(link.href);
+  assert.equal(proposal.searchParams.get('service'),'trafego');
+  assert.match(proposal.searchParams.get('project'),/materiais de construção/);
+  assert.match(proposal.searchParams.get('plan'),/1\.500,00 por mês/);
+  assert.match(get('daily-average').textContent,/49,34/);
+  assert.equal(get('leads').textContent,'60');
+  await get('reset').emit('click');
+  assert.equal(sector.selectedIndex,2);
+  assert.equal(get('budget').value,'1000');
+});
+
 function previewFixture(supported=true){
   const {document,element}=documentFixture();
   for(const id of ['preview-dialog','preview-image','preview-title','preview-caption','preview-load-status','preview-original','preview-stage','preview-zoom','preview-close','preview-minus','preview-fit','preview-percent','preview-paging','preview-page-count','preview-prev','preview-next'])element(id);
@@ -123,7 +162,7 @@ test('mobile menu isolates background, cycles focus and restores it on Escape or
 
 function contactFixture({online=true,phone='',search='',message='Preciso de um site para apresentar os produtos da minha loja.',service='financeiro'}={}){
   const {document,element}=documentFixture(),form=element('secure-contact-form');
-  const fields={name:'Pessoa de teste',email:'teste@example.com',service,message,phone,company:'',budget:'',access_key:'public-form-id'};
+  const fields={name:'Pessoa de teste',email:'teste@example.com',service,message,phone,company:'',budget:'',areas:'',priority:'',channel:'',maps:'',access_key:'public-form-id'};
   form.elements={};
   for(const [name,value] of Object.entries(fields)){const input=element(name);input.name=name;input.value=value;form.elements[name]=input;const error=element(name+'-error');error.hidden=true;}
   form.elements.service.selectedOptions=[{textContent:'Sistema financeiro'}];
@@ -133,7 +172,9 @@ function contactFixture({online=true,phone='',search='',message='Preciso de um s
   element('whatsapp-contact').href='https://wa.me/' + form.dataset.whatsapp;
   const enquiryLabel=element('enquiry-label');
   enquiryLabel.textContent='O que você precisa?';
-  enquiryLabel.dataset.trafficCopy='O que quer anunciar e em qual região?';
+  enquiryLabel.dataset.trafficCopy='Qual produto ou serviço quer anunciar?';
+  const campaign = element('campaign-fields');
+  campaign.hidden = campaign.disabled = true;
   document.querySelectorAll=selector=>selector==='[data-traffic-copy]'?[enquiryLabel]:[];
   for(const id of ['form-status','message-length','contact-interest'])element(id);
   const optional=element('optional');optional.open=false;
@@ -184,7 +225,7 @@ test('paid traffic links preselect the enquiry and submit the matching service',
   assert.equal(f.form.elements.service.value,'trafego');
   assert.match(f.form.elements.message.value,/Tenho interesse em Tráfego pago/);
   assert.match(f.form.elements.message.value,/gestão e a verba/);
-  assert.match(f.document.getElementById('enquiry-label').textContent,/qual região/);
+  assert.match(f.document.getElementById('enquiry-label').textContent,/produto ou serviço/);
   f.form.elements.budget.value='R$ 800';
   await f.submit();
   assert.equal(f.requests.length,1);
@@ -195,6 +236,37 @@ test('paid traffic links preselect the enquiry and submit the matching service',
   f.form.elements.service.value='web';
   await f.form.elements.service.emit('change');
   assert.equal(f.document.getElementById('enquiry-label').textContent,'O que você precisa?');
+});
+
+test('campaign details are optional, sent on both channels and excluded when switching service', async () => {
+  const f=contactFixture({service:'',message:'',search:'?service=trafego&objetivo=Definir+a+verba+inicial+para+anunciar+no+Google'});
+  const group=f.document.getElementById('campaign-fields'), fields=f.form.elements;
+  assert.equal(group.hidden,false);
+  assert.equal(group.disabled,false);
+  assert.match(fields.message.value,/definir a verba inicial/);
+  assert.match(new URL(f.document.getElementById('whatsapp-contact').href).searchParams.get('text'),/definir a verba inicial/);
+  const details={areas:'Tijuca e Centro',priority:'Produtos e serviços',channel:'WhatsApp e ligações',maps:'Ainda não'};
+  for(const [key,value] of Object.entries(details)) fields[key].value=value;
+  await f.chat();
+  await f.submit();
+  const text=new URL(f.destinations[0]).searchParams.get('text');
+  for(const value of Object.values(details)){
+    assert.ok(text.includes(value));
+    assert.ok(Object.values(f.requests[0].payload).includes(value));
+  }
+  fields.service.value='web';
+  await fields.service.emit('change');
+  assert.equal(group.hidden,true);
+  assert.equal(group.disabled,true);
+  fields.message.value='Preciso de um site para minha loja.';
+  f.advance(15000);
+  await f.submit();
+  await f.chat();
+  const changed=new URL(f.destinations.at(-1)).searchParams.get('text');
+  for(const value of Object.values(details)){
+    assert.ok(!changed.includes(value));
+    assert.ok(!Object.values(f.requests.at(-1).payload).includes(value));
+  }
 });
 
 test('the direct WhatsApp shortcut carries the simulated budget only for the original service', async () => {
