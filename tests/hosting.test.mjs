@@ -123,3 +123,25 @@ test('the public form retains proposal context when opened from Railway', () => 
   params.delete('email');
   assert.deepEqual([...target.searchParams], [...params]);
 });
+
+test('the public marketing route, legacy page and sitemap use a single canonical URL',async()=>{
+  const clean=await fetch(base+'/marketing');
+  const original=await fetch(base+'/trafego-pago.html');
+  assert.equal(clean.status,200);
+  const html=await clean.text();
+  assert.equal(await original.text(),html);
+  assert.ok(html.includes('rel="canonical" href="https://matriz.up.railway.app/marketing"'));
+  assert.ok(html.includes('property="og:url" content="https://matriz.up.railway.app/marketing"'));
+  assert.ok(html.includes('/assets/brand/matriz-cartao.jpg?v='));
+  assert.ok(!html.includes('trafego-pago.html'));
+  const map=await (await fetch(base+'/sitemap.xml')).text();
+  assert.ok(map.includes('<loc>https://matriz.up.railway.app/marketing</loc>'));
+  const alias=await fetch(base+'/marketing/?pacote=meta-site',{redirect:'manual'});
+  assert.equal(alias.status,308);
+  assert.equal(alias.headers.get('location'),'/marketing?pacote=meta-site');
+});
+
+test('campaign links preserve the plan without forwarding fields from the diagnosis',async()=>{
+  const redirect=await fetch(base+'/contact.html?service=trafego&pacote=meta-site&phone=private&email=private&notes=private',{redirect:'manual'});
+  assert.equal(redirect.headers.get('location'),'https://gabrielsantanabr.github.io/matriz/contact.html?service=trafego&pacote=meta-site');
+});

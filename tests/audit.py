@@ -116,7 +116,18 @@ steps = traffic.matching('input', type='radio', name='exemplo-anuncio')
 require(len(steps)==3 and sum('checked' in step for step in steps)==1, 'Ad journey needs three stages and one starting view')
 for step in steps:
     require(traffic.matching('label', **{'for':step['id']}), 'Each stage needs a usable label')
-require({'gestao','investimento','relatorio','duvidas-trafego'} <= traffic.ids, 'Paid traffic needs scope, costs, report and FAQ')
+require({'gestao','investimento','relatorio','duvidas-trafego','visao-geral','google-ads','meta-ads','crm','leads','sites-campanha','automacao','dados','simulador','planos','diagnostico'} <= traffic.ids, 'Paid traffic needs scope, costs, report and FAQ')
+packages = {a['data-pick']:a['data-services'].split('|') for a in traffic.matching('a') if 'data-services' in a}
+require(set(packages) == {'google','meta','completo','completo-site','google-site','meta-site','crm','growth'}, 'Marketing plans and sites')
+topics = [a['value'] for a in traffic.matching('input',name='services')]
+require(len(topics)==6 and all([t for t in topics if t in choice]==choice for choice in packages.values()), 'Each plan must preselect its diagnosis inputs')
+require({a.get('data-key') for a in pages['contact.html'].choices['pacote'] if a.get('value')}==set(packages), 'Proposal and diagnosis plan IDs must agree')
+require(any('required' in a for a in traffic.matching('input',name='consent',type='checkbox')), 'Diagnosis needs consent')
+require(len(traffic.matching('details',name='resposta'))>=16, 'Marketing FAQ needs commercial guidance')
+require(len(traffic.choices['placement'])==4 and [a.get('data-stage') for a in traffic.matching('section') if 'data-stage' in a]==list('01234'), 'Marketing demonstrations missing')
+lab_path = 'assets/js/marketing-demos.js'
+lab_url = lab_path+'?v='+hashlib.sha256((PUBLIC/lab_path).read_bytes()).hexdigest()[:12]
+require(traffic.matching('div', **{'data-modules':lab_url}) and not traffic.matching('script', src=lab_url), 'Marketing exercises should load on demand and use the file hash')
 focus = traffic.matching('input', type='radio', name='foco')
 require(len(focus)==2 and sum('checked' in step for step in focus)==1, 'Ad focus needs two alternatives and one default')
 simulator = Page(PUBLIC/'assets/demos/trafego/index.html')
@@ -216,9 +227,6 @@ for page in pages.values():
     demo = guided_pages.get(page.path.name)
     share_image = demo['share_image'] if demo else brand_card
     width, height = (demo['image_width'], demo['image_height']) if demo else (card['width'],card['height'])
-    if page.path.name == 'trafego-pago.html':
-        share_image = 'assets/brand/trafego-share.png'
-        width, height = 1200, 630
     mime = 'image/jpeg' if share_image.endswith('.jpg') else 'image/png'
     require((PUBLIC/share_image).is_file(), f'{page.path.name}: missing share image')
     require(page.matching('meta',property='og:image:type',content=mime), f'{page.path.name}: wrong share image type')

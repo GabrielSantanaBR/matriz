@@ -35,17 +35,18 @@ function customerChat(fields) {
   const name = cleanText(fields.name, 80);
   const message = cleanText(fields.message);
   const summary = message.length > 340 ? cleanText(message, 337) + '…' : message;
-  const greeting = 'Olá, ' + name + '! Aqui é o Gabriel, da MATRIZ. Recebi seu pedido sobre ' + SERVICE_LABELS[fields.service] + '.\n\nVocê escreveu: “' + summary + '”\n\nPodemos conversar sobre os detalhes para eu preparar sua proposta?';
+  const greeting = 'Olá, ' + name + '! Aqui é o Gabriel, da MATRIZ. Recebi seu pedido sobre ' + SERVICE_LABELS[fields.service] + (fields.service === 'trafego' && fields.pacote ? ' (' + cleanText(fields.pacote,60) + ')' : '') + '.\n\nVocê escreveu: “' + summary + '”\n\nPodemos conversar sobre os detalhes para eu preparar sua proposta?';
   return chatLink(number, greeting);
 }
 function proposalBudget(fields) {
   const amount = cleanText(fields.budget, 100);
-  return amount && fields.service === 'trafego' ? amount + ' (verba mensal para anúncios no Google)' : amount;
+  return amount && fields.service === 'trafego' ? amount + ' (verba mensal para anúncios)' : amount;
 }
 function campaignDetails(fields) {
   if (fields.service !== 'trafego') return {};
   const details = {};
   for (const [key, label, limit] of [
+    ['pacote', 'Plano de interesse', 60],
     ['areas', 'Regiões de interesse', 150],
     ['priority', 'Prioridade', 40],
     ['channel', 'Canal para pedidos', 40],
@@ -109,6 +110,12 @@ if (form) {
   const project = cleanText(params.get('project'), 100);
   const plan = cleanText(params.get('plan'), 60);
   const goal = mapped ? cleanText(params.get('objetivo'), 90) : '';
+  const packageField = form.elements.pacote;
+  const requestedPackage = params.get('pacote');
+  if (packageField && mapped === 'trafego' && requestedPackage) {
+    const selected = [...packageField.options].find(option => option.dataset.key === requestedPackage);
+    if (selected && !packageField.value) packageField.value = selected.value;
+  }
   const description = form.elements.message;
   const serviceField = form.elements.service;
   let initialMessage = goal ? 'Meu objetivo é ' + goal[0].toLocaleLowerCase('pt-BR') + goal.slice(1) + '. ' : '';
@@ -119,6 +126,8 @@ if (form) {
       : 'Gostaria de entender as opções, o prazo e o investimento.';
     initialMessage = `Tenho interesse em ${offer}${plan ? `, com ${plan} como referência` : ''}. ${question} `;
   }
+  const packageMessage = () => 'Quero uma proposta para ' + packageField.value + '. Gostaria de entender o que está incluído e o investimento.';
+  if (mapped === 'trafego' && packageField?.value && !plan) initialMessage = packageMessage();
   if (!description.value) description.value = initialMessage;
   const count = document.getElementById('message-length');
   const updateLength = () => {
@@ -137,7 +146,16 @@ if (form) {
   const updateService = () => {
     const value = serviceField.value;
     if (campaign) {
-      campaign.disabled = campaign.hidden = value !== 'trafego';
+      campaign.disabled = campaign.hidden = value !== 'trafego' || packageField?.value === 'CRM e Inteligência Comercial';
+    }
+    if (packageField) {
+      packageField.disabled = document.getElementById('plan-field').hidden = value !== 'trafego';
+      const maps = form.elements.maps;
+      maps.disabled = maps.closest('.field').hidden = packageField.value.startsWith('Meta ');
+      const crmOnly = value === 'trafego' && packageField.value === 'CRM e Inteligência Comercial';
+      const optional = form.elements.budget.closest('details').querySelector('summary');
+      optional.dataset.trafficCopy = crmOnly ? 'Informar empresa (opcional)' : 'Informar empresa ou verba mensal (opcional)';
+      form.elements.budget.disabled = form.elements.budget.closest('.field').hidden = crmOnly;
     }
     for (const [node, original] of serviceCopy) {
       node.textContent = value === 'trafego' ? node.dataset.trafficCopy : original;
@@ -149,7 +167,9 @@ if (form) {
       let greeting = label && value !== 'outro'
         ? 'Olá, Gabriel! Tenho interesse em ' + label + '.'
         : 'Olá, Gabriel! Quero conversar sobre o meu negócio com a MATRIZ.';
-      if (plan && value === mapped) {
+      if (value === 'trafego' && packageField?.value) {
+        greeting = 'Olá, Gabriel! ' + packageMessage();
+      } else if (plan && value === mapped) {
         greeting = 'Olá, Gabriel! ' + initialMessage.trim();
       } else if (goal && value === mapped) {
         greeting += ' ' + initialMessage.trim();
@@ -163,7 +183,17 @@ if (form) {
   updateService();
   updateLength();
   serviceField.addEventListener('change', () => {
-    if (description.value === initialMessage && serviceField.value !== mapped) description.value = '';
+    if (description.value === initialMessage) description.value = '';
+    if (!description.value && (serviceField.value === mapped || serviceField.value === 'trafego' && packageField?.value)) {
+      description.value = initialMessage;
+    }
+    updateService();
+    updateLength();
+  });
+  packageField?.addEventListener('change', () => {
+    const untouched = description.value === initialMessage;
+    initialMessage = packageField.value ? packageMessage() : '';
+    if (untouched) description.value = initialMessage;
     updateService();
     updateLength();
   });
@@ -204,6 +234,8 @@ if (form) {
     }
     if (navigator.onLine === false) { message('Você está sem conexão. Seus campos continuam aqui; envie quando a conexão voltar.','offline'); return; }
     if (chatButton && event.submitter !== button) {
+      globalThis.matrizMeasure?.('solicitar_proposta');
+      globalThis.matrizMeasure?.('clicar_whatsapp');
       location.assign(proposalChat(fields, form.dataset.whatsapp));
       return;
     }
@@ -214,6 +246,7 @@ if (form) {
     message('Enviando sua mensagem.','pending');
     try {
       await sendContact(createPayload(fields,form.elements.access_key.value));
+      globalThis.matrizMeasure?.('solicitar_proposta');
       location.assign(form.dataset.confirmation || 'thanks.html');
     } catch (error) {
       if (error.name === 'AbortError') message('O envio demorou mais que o esperado. Seus campos foram preservados. Tente novamente.','error');

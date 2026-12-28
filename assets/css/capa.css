@@ -59,7 +59,7 @@
 .demo-open:hover, .demo-open:focus-visible { color: var(--hot); }
 .demo-open [aria-hidden] { font-size: 1.18em; }
 
-/* Paid search is a separate service. Keep its sample report on the page itself. */
+/* Independent marketing division. */
 .traffic-door { background: var(--graphite); }
 .traffic-door .container {
   display: grid;
@@ -71,15 +71,18 @@
 .page-home h2 { font-size: clamp(2.1rem, 3.45vw, 3.5rem); line-height: 1.1; letter-spacing: -.048em; }
 .traffic-door-copy p, .home-close-layout #sobre p { margin-top: 1rem; max-width: 46ch; font-size: clamp(1rem, 1.15vw, 1.1rem); }
 .traffic-door-copy .actions { margin-top: 1.45rem; }
-.traffic-trend { width: 100%; margin: 0; color: var(--hot); }
-.traffic-trend figcaption, .traffic-trend ol { display: flex; justify-content: space-between; align-items: baseline; }
-.traffic-trend figcaption { color: var(--white); font-weight: 600; }
-.traffic-trend figcaption span + span, .traffic-trend li span { font-size: .88rem; color: var(--muted); font-weight: 400; }
-.traffic-trend svg { display: block; width: 100%; margin-block: .9rem .25rem; overflow: visible; }
-.traffic-trend ol { list-style: none; padding: 0; margin: 0; }
-.traffic-trend li { width: 10%; display: grid; justify-items: center; justify-content: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.traffic-trend strong { font: 600 clamp(1.18rem,1.75vw,1.8rem)/1.3 var(--display); color: var(--white); }
-
+.traffic-door-copy .division-name { color:var(--hot); margin:0 0 .9rem; font-size:.92rem; }
+.traffic-options { display:grid; gap:.28rem; }
+.traffic-options a { display:grid; grid-template-columns:minmax(0,.72fr) minmax(0,1.5fr) auto; align-items:center; gap:1rem; padding:.85rem 0; }
+.traffic-options strong { font:600 clamp(1.12rem,1.54vw,1.52rem)/1.2 var(--display); letter-spacing:-.035em; }
+.traffic-options span { font-size:.96rem; color:var(--muted); line-height:1.55; }
+.traffic-options span:last-child { color:var(--hot); font-size:1.35rem; transition:transform .2s ease; }
+.traffic-options a:hover strong { color:var(--hot); }
+.traffic-options a:hover span:last-child { transform:translate(2px,-2px); }
+@media(max-width:1120px){
+ .traffic-options a { grid-template-columns:1fr auto; gap:.2rem 1rem; padding:.62rem 0; }
+ .traffic-options span:last-child { grid-area:1/2/3; }
+}
 /* Services and contact */
 .page-home .catalog-section, .page-home .home-close { padding-block: clamp(3.6rem, 6vw, 6.25rem); }
 .page-home .catalog-section { background: var(--paper); color: var(--ink); }
@@ -111,9 +114,6 @@
   .demo-switch { max-width: 13.6rem; }
   .demo-switch label, .demo-open { font-size: .85rem; }
   .demo-enlarge { top: .4rem; right: .4rem; width: 1.8rem; }
-  .traffic-trend { padding-inline: .55rem; }
-  .traffic-trend figcaption { font-size: .94rem; }
-  .traffic-trend li span { font-size: .78rem; }
   .page-home .home-close, .page-home .catalog-section, .traffic-door .container { padding-block: 2.7rem; }
 }
 @media (max-width: 365px) {

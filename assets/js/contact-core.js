@@ -32,17 +32,18 @@ function customerChat(fields) {
   const name = cleanText(fields.name, 80);
   const message = cleanText(fields.message);
   const summary = message.length > 340 ? cleanText(message, 337) + '…' : message;
-  const greeting = 'Olá, ' + name + '! Aqui é o Gabriel, da MATRIZ. Recebi seu pedido sobre ' + SERVICE_LABELS[fields.service] + '.\n\nVocê escreveu: “' + summary + '”\n\nPodemos conversar sobre os detalhes para eu preparar sua proposta?';
+  const greeting = 'Olá, ' + name + '! Aqui é o Gabriel, da MATRIZ. Recebi seu pedido sobre ' + SERVICE_LABELS[fields.service] + (fields.service === 'trafego' && fields.pacote ? ' (' + cleanText(fields.pacote,60) + ')' : '') + '.\n\nVocê escreveu: “' + summary + '”\n\nPodemos conversar sobre os detalhes para eu preparar sua proposta?';
   return chatLink(number, greeting);
 }
 function proposalBudget(fields) {
   const amount = cleanText(fields.budget, 100);
-  return amount && fields.service === 'trafego' ? amount + ' (verba mensal para anúncios no Google)' : amount;
+  return amount && fields.service === 'trafego' ? amount + ' (verba mensal para anúncios)' : amount;
 }
 function campaignDetails(fields) {
   if (fields.service !== 'trafego') return {};
   const details = {};
   for (const [key, label, limit] of [
+    ['pacote', 'Plano de interesse', 60],
     ['areas', 'Regiões de interesse', 150],
     ['priority', 'Prioridade', 40],
     ['channel', 'Canal para pedidos', 40],

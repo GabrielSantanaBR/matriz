@@ -107,26 +107,10 @@ if (!trafficOnly && !previewsOnly) {
 }
 
 if (!previewsOnly) {
-const trafficFile='assets/brand/trafego-share.png';
-const trafficArt=Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
-<rect width="1200" height="630" fill="#171713"/>
-<g font-family="DejaVu Sans,Arial,sans-serif">
-  <text x="126" y="105" font-size="31" font-weight="bold" letter-spacing="4" fill="#f6efe6">MATRIZ</text>
-  <text x="64" y="268" font-size="84" font-weight="bold" letter-spacing="-5" fill="#f6efe6">Tráfego pago</text>
-  <text x="64" y="366" font-size="84" font-weight="bold" letter-spacing="-5" fill="#ed884e">no Google.</text>
-  <text x="68" y="500" font-size="27" fill="#e4d9cc">Gestão de campanhas de pesquisa</text>
-  <rect x="693" y="141" width="440" height="345" rx="24" fill="#e9c3a5"/>
-  <text x="725" y="201" font-size="20" fill="#573c27">Exemplo de busca</text>
-  <rect x="721" y="232" width="384" height="57" rx="28" fill="#fff9ee"/>
-  <circle cx="750" cy="258" r="8" fill="none" stroke="#563c28" stroke-width="3"/><path d="m756 265 7 7" stroke="#563c28" stroke-width="3"/>
-  <text x="778" y="267" font-size="19" fill="#34281d">reforma de apartamento no Rio</text>
-  <text x="725" y="343" font-size="19" fill="#62432e">Patrocinado</text>
-  <text x="725" y="397" font-size="36" font-weight="bold" letter-spacing="-1" fill="#4b2a16">Reformas no Rio</text>
-  <text x="726" y="438" font-size="20" fill="#473426">Peça um orçamento para sua obra.</text>
-</g></svg>`);
-const mark=await sharp(logo).trim().resize({height:62}).png().toBuffer();
-await sharp(trafficArt).composite([{input:mark,left:65,top:56}]).png().toFile(path.join(root,trafficFile));
-await record(trafficFile,original,'Capa da gestão de tráfego pago com marca oficial e exemplo ilustrativo de anúncio.');
+ const trafficFile='assets/brand/trafego-share.png';
+ const card='assets/brand/matriz-share.png';
+ await fs.copyFile(path.join(root,card), path.join(root,trafficFile));
+ await record(trafficFile,card,'Cartão oficial para os endereços antigos de tráfego pago.');
 
 }
 

@@ -29,6 +29,12 @@ createServer(async (req, res) => {
       res.end();
       return;
     }
+    if (pathname === '/marketing/') {
+      res.writeHead(308, { Location: url.pathname.slice(0,-1) + url.search });
+      return res.end();
+    }
+    // The clean route and the original URL use the same cached HTML.
+    if (pathname === '/marketing') pathname = '/trafego-pago.html';
     const shareHome = pathname === '/inicio';
     let directory = root, name = shareHome ? 'index.html' : pathname.replace(/^\/+/, '') || 'index.html';
     let mock = false;

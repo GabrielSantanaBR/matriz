@@ -8,7 +8,7 @@ const proposalPage = 'https://gabrielsantanabr.github.io/matriz/contact.html';
 
 export function publicProposalUrl(params) {
   const target = new URL(proposalPage);
-  for (const key of ['service', 'project', 'plan', 'objetivo']) {
+  for (const key of ['service', 'project', 'plan', 'objetivo', 'pacote']) {
     const value = params.get(key);
     if (value) target.searchParams.set(key, value);
   }
@@ -22,6 +22,7 @@ export function publicText(body, production = false) {
     .replaceAll('https://gabrielsantanabr.github.io/matriz', 'https://matriz.up.railway.app')
     .replaceAll('"/matriz/', '"/')
     .replace(/href="(?:\/|(?:\.\.\/){3})?contact\.html(?=["?#])/g, 'href="' + proposalPage)
+    .replaceAll('trafego-pago.html', 'marketing')
     .replaceAll('Disallow: /matriz/', 'Disallow: /'));
 }
 
@@ -50,7 +51,7 @@ async function prepareFile(file, shareHome) {
       compressGzip(body),
     ]);
   }
-  const shareImage = /[/\\]brand[/\\]matriz-(?:cartao\.jpg|share\.png)$/.test(file);
+  const shareImage = /[/\\]brand[/\\](?:matriz-cartao\.jpg|(?:matriz|trafego)-share\.png)$/.test(file);
   return { extension, digest, variants, shareImage };
 }
 

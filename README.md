@@ -1,6 +1,6 @@
 # MATRIZ
 
-Sistema financeiro, sites, sistemas para negócios, planilhas de controle e gestão de tráfego pago no Google Ads.
+Sistema financeiro, sites, sistemas para negócios, planilhas de controle e Marketing e Performance para empresas.
 
 **Site:** https://matriz.up.railway.app/
 
@@ -10,9 +10,19 @@ Portfólio estático em HTML, CSS e JavaScript nativo, com fontes locais e sem d
 
 ## Experiência
 
-A home apresenta os quatro produtos de `content/products.json` em uma grade com prévia, descrição e link para os detalhes. As páginas específicas reúnem recursos, exemplos e definição da proposta. A apresentação de Gabriel acompanha as etapas da contratação. O contato prioriza o formulário; o perfil profissional fica como referência secundária. Os destaques laranja e as imagens identificadas permanecem na experiência.
+A home apresenta os quatro produtos de `content/products.json` em uma grade com prévia, descrição e link para os detalhes. As páginas específicas reúnem recursos, exemplos e definição da proposta. A apresentação de Gabriel acompanha as etapas da contratação. O contato prioriza o formulário. O perfil profissional fica como referência secundária. Os destaques laranja e as imagens identificadas permanecem na experiência.
 
-O serviço de tráfego pago aparece na home, na navegação, no rodapé, na contratação e em `trafego-pago.html`. Inclui até duas campanhas de pesquisa no Google Ads, segmentação por região, medição de conversões, otimizações semanais e relatório mensal. A gestão é mensal sob proposta, com verba de mídia paga diretamente ao Google. Não inclui redes sociais, posts ou produção de fotos e vídeos. O formulário aceita e preserva o interesse `trafego`. Não há casos ou resultados de campanhas inventados.
+## Marketing e Performance
+
+O Railway serve [a divisão de marketing](https://matriz.up.railway.app/marketing) em `/marketing` e mantém `/trafego-pago.html`. O GitHub Pages usa o HTML estático com o prefixo do repositório. O servidor reescreve as ligações, o endereço canônico e o sitemap conforme a hospedagem.
+
+Edite os textos, as opções de contratação e as seções em `scripts/marketing.py`. Google Performance, Meta Performance, Performance Integrada, Performance + Site, CRM e Inteligência Comercial e MATRIZ Growth têm escopo sob proposta. A criação de site pode acompanhar um ou ambos os canais. A verba paga às plataformas, a gestão, o desenvolvimento e as ferramentas são custos distintos. Publicações orgânicas e produção recorrente de conteúdo ficam fora da gestão de anúncios.
+
+O CRM, o painel e o simulador usam dados ilustrativos em memória. O módulo `assets/js/marketing-demos.js` carrega somente perto de uma demonstração. A foto dos brownies vem da demonstração Nossas Delícias, arquivo `brownie-stack.webp`, de [Murilo Fonseca no Pexels](https://www.pexels.com/photo/15409088/).
+
+O diagnóstico prepara uma mensagem para o cliente revisar e enviar pelo WhatsApp oficial. A alternativa por e-mail encaminha a escolha de serviço e pacote ao formulário existente. A MATRIZ não mantém uma base de diagnósticos no servidor. Após a permissão no rodapé, o site emite o evento local `matriz:evento` com um nome predefinido em `detail.event`. Sem pixels, integrações publicitárias ativas ou envio de dados pessoais a ferramentas de análise.
+
+## Projetos
 
 A página de exemplos contém oito referências ligadas aos quatro produtos. IA, análise de energia e SICMA permanecem no histórico e nas URLs antigas, fora da seleção comercial e do sitemap. As páginas de exemplos identificam propostas, prévias ilustrativas e estágios do trabalho. Código e arquitetura ficam em áreas expansíveis.
 
@@ -45,7 +55,7 @@ As prévias podem ser ampliadas em um visualizador nativo, com zoom, fechamento 
 
 `scripts/site-assets.mjs` gera os ícones, as versões responsivas das imagens e a arte de compartilhamento, preservando os originais. O cabeçalho usa uma logo WebP de 5.092 bytes, em vez do PNG de 441.201 bytes. A procedência está em `docs/site-asset-provenance.json`. CSS e JavaScript recebem identificadores de conteúdo para atualização do cache.
 
-A capa padrão dos links é `assets/brand/matriz-cartao.jpg` (1600 × 840). A URL inclui a versão da imagem. O endereço anterior `assets/brand/matriz-share.png` recebe o mesmo cartão em 1200 × 630 para prévias antigas. A página de tráfego pago e as demonstrações guiadas têm capas próprias. Para regenerar as capas da marca e de tráfego, execute `node scripts/site-assets.mjs --share-only` com `sharp` e `@napi-rs/canvas` disponíveis. A publicação usa os arquivos já gerados.
+A capa padrão dos links é `assets/brand/matriz-cartao.jpg` (1600 × 840). A URL inclui a versão da imagem. O endereço anterior `assets/brand/matriz-share.png` recebe o mesmo cartão em 1200 × 630 para prévias antigas. A página de marketing e o endereço anterior `trafego-share.png` usam o cartão da marca. Para regenerar as capas da marca e de tráfego, execute `node scripts/site-assets.mjs --share-only` com `sharp` e `@napi-rs/canvas` disponíveis. A publicação usa os arquivos já gerados.
 
 No Railway, [matriz.up.railway.app/inicio](https://matriz.up.railway.app/inicio) abre a página inicial sem redirecionamento e tem seu próprio `og:url` para compartilhar. O endereço canônico para busca continua sendo a raiz do site.
 

@@ -39,24 +39,60 @@
   mobile.addEventListener('change', () => setMenu(false));
   const productsLink = document.querySelector('#main-nav a[href="#produtos"]');
   if (productsLink) {
-    const homeLink = nav.querySelector('a[href="#inicio"]');
-    const markProducts = active => {
-      if (active) {
-        productsLink.setAttribute('aria-current', 'location');
-        homeLink.removeAttribute('aria-current');
-      } else {
-        productsLink.removeAttribute('aria-current');
-        homeLink.setAttribute('aria-current', 'page');
-      }
+    const items = ['inicio', 'produtos', 'sobre'].map(id => ({
+      link: nav.querySelector('a[href="#' + id + '"]'),
+      section: document.getElementById(id),
+    }));
+    let current;
+    const update = () => {
+      const last = items[2].section.getBoundingClientRect().top;
+      const index = last <= Math.max(innerHeight * .46, 115) || scrollY + innerHeight >= document.documentElement.scrollHeight - 2
+        ? 2 : items[1].section.getBoundingClientRect().top <= 114 ? 1 : 0;
+      if (index === current) return;
+      items.forEach(({link},i) => {
+        if (i === index) link.setAttribute('aria-current', i ? 'location' : 'page');
+        else link.removeAttribute('aria-current');
+      });
+      current = index;
     };
-    const syncHash = () => markProducts(location.hash === '#produtos');
-    syncHash();
-    addEventListener('hashchange', syncHash);
-    if ('IntersectionObserver' in window) {
-      const sections = new IntersectionObserver(([entry]) => markProducts(entry.isIntersecting),
-        {rootMargin: '-15% 0px -65% 0px'});
-      sections.observe(document.getElementById('produtos'));
-    }
+    let frame;
+    const sync = () => { frame ??= requestAnimationFrame(() => { frame = null; update(); }); };
+    addEventListener('scroll', sync, {passive:true});
+    addEventListener('resize', sync);
+    addEventListener('pageshow', sync);
+    update();
+  }
+  // An opt-in, local-only event hook. No URLs, field values or text in the payload.
+  const preferences = document.querySelector('.preferences');
+  if (preferences?.showModal) {
+    const control = document.querySelector('.measurement');
+    const key = 'matriz-local-events';
+    let allowed = false;
+    try { allowed = sessionStorage.getItem(key) === 'yes'; } catch {}
+    const setLabel = () => {
+      control.textContent = allowed ? 'Análise permitida' : 'Preferências de análise';
+    };
+    setLabel();
+    control.hidden = false;
+    control.addEventListener('click', () => { preferences.returnValue = ''; preferences.showModal(); });
+    preferences.addEventListener('close', () => {
+      if (!preferences.returnValue) return;
+      allowed = preferences.returnValue === 'yes';
+      try { sessionStorage.setItem(key, allowed ? 'yes' : 'no'); } catch {}
+      setLabel();
+    });
+    const events = new Set(['ver_marketing','interesse_google','interesse_meta','interesse_crm','usar_demo',
+      'simular_investimento','ver_planos','iniciar_diagnostico','concluir_diagnostico','clicar_whatsapp','solicitar_proposta','clicar_contato']);
+    globalThis.matrizMeasure = event => {
+      if (allowed && events.has(event)) document.dispatchEvent(new CustomEvent('matriz:evento', {detail:{event}}));
+    };
+    document.addEventListener('click', event => {
+      const anchor = event.target.closest('a');
+      if (!anchor) return;
+      if (anchor.hostname === 'wa.me') globalThis.matrizMeasure('clicar_whatsapp');
+      if (anchor.pathname.endsWith('/contact.html') || anchor.hash === '#diagnostico') globalThis.matrizMeasure('clicar_contato');
+      if (anchor.hasAttribute('data-preview') || anchor.classList.contains('demo-open')) globalThis.matrizMeasure('usar_demo');
+    });
   }
   document.querySelectorAll('[data-year]').forEach(el => { el.textContent = String(new Date().getFullYear()); });
 

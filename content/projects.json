@@ -1049,6 +1049,7 @@
   },
   {
     "repo": "Sicma-JAVA",
+    "revision": "b3b5816e9a7d6dc4ad89f0e6550a0b7123fb190c",
     "name": "SICMA Mathema",
     "category": "Web",
     "status": "Portal demonstrativo",

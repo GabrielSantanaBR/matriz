@@ -114,12 +114,12 @@
     },
     {
       "file": "assets/brand/trafego-share.png",
-      "source": "assets/brand/logo-matriz.png",
-      "description": "Capa da gestão de tráfego pago com marca oficial e exemplo ilustrativo de anúncio.",
+      "source": "assets/brand/matriz-share.png",
+      "description": "Cartão oficial para os endereços antigos de tráfego pago.",
       "width": 1200,
       "height": 630,
-      "bytes": 69794,
-      "sha256": "01fb5c5cda81b735e17c246c19fde3e088e8f120972780dc927fb42e2a724514"
+      "bytes": 77328,
+      "sha256": "3db94a4d19501089f0f753b0bce3b9434babe6a9af4daefa58fd8cb41ea5d8a9"
     },
     {
       "file": "assets/previews/capa-nossas-delicias-720.webp",
