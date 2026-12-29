@@ -47,7 +47,7 @@
     const interest = {google:'interesse_google', meta:'interesse_meta',crm:'interesse_crm'}[link.dataset.pick];
     if (interest) measure(interest);
   }));
-  form.hidden = false;
+  form.removeAttribute('inert');
   function readout() {
     const data = new FormData(form);
     const details = [['Nome','name'],['Empresa','company'],['Segmento','sector'],['Região','region'],['Telefone','phone'],['E-mail','email'],

@@ -9,7 +9,7 @@ function element(tag, value='') {
   el.textContent = value;
   return el;
 }
-function motion() { return !matchMedia('(prefers-reduced-motion: reduce)').matches; }
+function motion() { return !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
 const leads = [
   ['Lívia Martins','Estúdio Ipê','Instagram','Catálogo de doces',2100,'04 nov',0],
@@ -25,18 +25,43 @@ function kanban(root,measure) {
   const columns=[...root.querySelectorAll('[data-stage]')];
   const dialog=byId('lead-card'), status=byId('lead-stage'), filter=byId('source'), board=root.querySelector('.board');
   let stages = leads.map(row=>row[6]), current, dragging;
+  const log=byId('activity'), modes=[...root.querySelectorAll('[data-mode]')];
+  const label=index=>status.options[index].text;
+  const initialHistory=()=>leads.map(row=>[row[5]+' · Entrada por '+row[2],label(row[6])]);
+  let history=initialHistory();
+  function setView(mode) {
+    board.classList.toggle('as-list',mode==='list');
+    modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+    board.scrollLeft=0;
+  }
+  root.querySelector('.desk-switch').hidden=false;
+  modes.forEach(b=>b.addEventListener('click',()=>{setView(b.dataset.mode);measure('usar_demo')}));
+  const mobile=matchMedia('(max-width:760px)');
+  const adapt=()=>setView(mobile.matches?'list':'board');
+  mobile.addEventListener('change',adapt);
+  adapt();
+  function move(id,to,focus=false) {
+    if(stages[id]===to)return;
+    history[id].push(label(stages[id])+' → '+label(to));
+    stages[id]=to;
+    log.textContent=nameOf(id)+' · '+label(to);
+    render(id,focus);
+  }
+  function nameOf(id) { return leads[id][0]; }
   function open(id) {
     current = id;
     const [name,company,source,item,value,date] = leads[id];
     byId('lead-name').textContent = name;
     const details = [['Empresa',company],['Origem',source],['Interesse',item],['Valor estimado',reais(value)],['Entrada', date],['Próxima ação', nextAction[stages[id]]]];
     dialog.querySelector('dl').replaceChildren(...details.flatMap(([k,v])=>[element('dt',k),element('dd',v)]));
+    byId('lead-history').replaceChildren(...history[id].map(line=>element('li',line)));
     status.selectedIndex = stages[id];
     dialog.returnValue = '';
     dialog.showModal();
     measure('usar_demo');
   }
   function render(moved,focus=false) {
+    const old=moved==null?null:board.querySelector('[data-id="'+moved+'"]')?.getBoundingClientRect();
     columns.forEach(col=>col.querySelector('div').replaceChildren());
     let count=0, won=0, closed=0, pipeline=0;
     leads.forEach(([name,company,source,item,value],id) => {
@@ -50,7 +75,9 @@ function kanban(root,measure) {
       card.draggable=true;
       card.dataset.id = id;
       card.setAttribute('aria-haspopup','dialog');
-      card.append(element('small',source),element('strong',name),element('span',company),element('b',reais(value)));
+      const avatar=element('i',name.split(' ').map(word=>word[0]).join(''));
+      avatar.setAttribute('aria-hidden','true');
+      card.append(avatar,element('small',source),element('strong',name),element('span',company),element('b',reais(value)));
       card.addEventListener('click',()=>open(id));
       card.addEventListener('dragstart',event=>{
         dragging=id;
@@ -60,10 +87,15 @@ function kanban(root,measure) {
       });
       columns[step].querySelector('div').append(card);
       if (id === moved) {
-        if (motion()) card.animate([{opacity:.2,transform:'translateY(-10px)'},{opacity:1,transform:'none'}],{duration:280});
         if (focus) {
           card.focus({preventScroll:true});
           card.scrollIntoView({behavior:'instant',block:'nearest',inline:'nearest'});
+        }
+        if (old && motion()) {
+          const target=card.getBoundingClientRect();
+          const dx=Math.max(-280,Math.min(280,old.x-target.x));
+          const dy=Math.max(-90,Math.min(90,old.y-target.y));
+          card.animate([{opacity:.25,transform:'translate('+dx+'px,'+dy+'px)'},{opacity:1,transform:'none'}],{duration:360,easing:'cubic-bezier(.2,.7,.2,1)'});
         }
       }
     });
@@ -87,24 +119,23 @@ function kanban(root,measure) {
       e.preventDefault();
       const id=dragging;
       clear();
-      stages[id]=index;
-      render(id);
+      move(id,index);
       measure('usar_demo');
     });
   });
   dialog.addEventListener('close',()=>{
     if (dialog.returnValue !== 'save') return;
-    stages[current]=status.selectedIndex;
-    render(current,true);
+    move(current,status.selectedIndex,true);
   });
   filter.addEventListener('change',()=>{
+    log.textContent='';
     render();
     const first = board.querySelector('button');
     if (first) board.scrollLeft = first.closest('section').offsetLeft;
     measure('usar_demo');
   });
   byId('restore').addEventListener('click',()=>{
-    filter.value=''; board.scrollLeft=0; stages=leads.map(row=>row[6]); render();
+    filter.value=''; board.scrollLeft=0; stages=leads.map(row=>row[6]); history=initialHistory();log.textContent='Demonstração restaurada.';render();
   });
   render();
 }
@@ -151,6 +182,18 @@ function chart(root,series) {
   for(let i=0;i<4;i++) draw('text',{x:32+125*i,y:138},'Sem. '+(i+1));
   root.replaceChildren(svg);
 }
+function barChart(value,total,css) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 100 5');
+  svg.setAttribute('preserveAspectRatio','none');
+  svg.setAttribute('aria-hidden','true');
+  const bar = document.createElementNS(svg.namespaceURI,'rect');
+  bar.setAttribute('height',5);
+  bar.setAttribute('width',100*value/total);
+  bar.setAttribute('class',css);
+  svg.append(bar);
+  return svg;
+}
 function dashboard(root,measure) {
   const period=byId('period'), network=byId('platform');
   function stats(id,values) {
@@ -176,8 +219,8 @@ function dashboard(root,measure) {
     cancelAnimationFrame(counterFrame);
     if (!motion()) return;
     const counts = [...byId('highlights').querySelectorAll('strong')];
-    const values=[r.spend,r.leads,r.cpl,r.sales,r.revenue,r.roas];
-    const formatters=[v=>reais(v),Math.round,v=>reais(v,2),Math.round,v=>reais(v),v=>number(v)+'×'];
+    const values=[r.spend,r.leads,r.cpl,r.sales,r.cpa,r.revenue];
+    const formatters=[v=>reais(v),Math.round,v=>reais(v,2),Math.round,v=>reais(v,2),v=>reais(v)];
     const final=counts.map(node=>node.textContent);
     counts.forEach((node,i)=>node.setAttribute('aria-label',final[i]));
     function tick(now) {
@@ -199,8 +242,8 @@ function dashboard(root,measure) {
       ['Leads',number(r.leads),'Pessoas que deixaram uma forma de contato.'],
       ['Custo por lead',reais(r.cpl,2),'Investimento dividido pelos leads.'],
       ['Vendas',number(r.sales),'Negócios registrados como concluídos.'],
-      ['Receita',reais(r.revenue),'Valor de vendas atribuído às campanhas.'],
-      ['ROAS',number(r.roas)+'×','Receita atribuída dividida pela verba de mídia.']]);
+      ['Aquisição',reais(r.cpa,2),'Custo por aquisição, verba dividida pelas vendas.'],
+      ['Receita',reais(r.revenue),'Valor de vendas atribuído às campanhas.']]);
     stats('metrics',[
       ['Impressões',number(r.impressions),'Exibições, incluindo repetições.'],
       ['Alcance',number(r.reach),'Pessoas distintas que viram os anúncios no exemplo.'],
@@ -209,7 +252,7 @@ function dashboard(root,measure) {
       ['CPC',reais(r.cpc,2),'Custo médio de cada clique.'],
       ['Qualificados',number(r.qualified),'Leads com perfil adequado à oferta.'],
       ['Conversão',pct(r.sales,r.leads),'Percentual dos leads que viraram clientes.'],
-      ['Aquisição',reais(r.cpa,2),'Custo por aquisição, verba dividida pelas vendas.']]);
+      ['ROAS',number(r.roas)+'×','Receita atribuída dividida pela verba de mídia.']]);
     animateCounts(r);
     chart(byId('graph'),portions);
     byId('chart-key').replaceChildren(...portions.map(([name,data,key])=>{
@@ -217,12 +260,22 @@ function dashboard(root,measure) {
       tag.className=key;
       return tag;
     }));
-    byId('conversion-steps').replaceChildren(...[['Cliques',r.clicks],['Leads',r.leads],['Qualificados',r.qualified],['Vendas',r.sales]].map(([label,value])=>{
-      const li=element('li',label); li.append(element('strong',number(value))); return li;
+    const steps=[['Cliques',r.clicks],['Leads',r.leads],['Qualificados',r.qualified],['Vendas',r.sales]];
+    byId('conversion-steps').replaceChildren(...steps.map(([label,value],i)=>{
+      const previous=i?steps[i-1][1]:r.clicks;
+      const li=element('li',label);
+      const total=element('strong',number(value));
+      if (i) total.prepend(element('span',pct(value,previous)));
+      li.append(total,barChart(value,previous,'funnel-bar'));
+      return li;
     }));
     const change = r.leads - prev.leads;
     byId('period-comparison').textContent = Math.abs(change)+' leads a '+(change>0?'mais':'menos')+' que em '+(m==='nov'?'outubro':'novembro')+' ('+prev.leads+').';
-    byId('distribution').replaceChildren(...portions.map(([label,data])=>element('strong',label+' · '+reais(data.spend)+' ('+pct(data.spend,r.spend)+')')));
+    byId('distribution').replaceChildren(...portions.map(([label,data,key])=>{
+      const part=element('div',label+' · '+reais(data.spend)+' ('+pct(data.spend,r.spend)+')');
+      part.append(barChart(data.spend,r.spend,key));
+      return part;
+    }));
   }
   [period,network].forEach(el=>el.addEventListener('change',()=>{refresh();measure('usar_demo');}));
   refresh();
@@ -238,29 +291,68 @@ export function estimate(media,cpl,quality,closing,ticket) {
   return {leads,qualified,sales,cpa:ratio(media,sales),revenue,roas:ratio(revenue,media)};
 }
 function calculator(root,measure) {
-  const fields=[...root.querySelectorAll('#assumptions input')];
+  const fields=[...root.querySelectorAll('#assumptions input[type=number]')];
   const note=root.querySelector('.calc-error');
+  const sliders=fields.map(el=>root.querySelector('[data-for="'+el.id+'"]'));
+  const output=[...root.querySelectorAll('.projection dd')];
+  const ratioBar=root.querySelector('.conversion-ratio');
+  const caps=sliders.map(el=>Number(el.max));
   let used=false;
   function update() {
-    const invalid=fields.find(el=>!el.validity.valid);
+    const invalid=fields.some(el=>!el.validity.valid);
+    note.textContent=invalid?'Confira os valores. Use verba e custo positivos, percentuais de 0 a 100 e até duas casas decimais.':'';
+    ratioBar.hidden=invalid;
+    byId('take-estimate').hidden=invalid;
     if (invalid) {
-      note.textContent='Confira os valores. Use verba e custo positivos, percentuais de 0 a 100 e até duas casas decimais.';
-      root.querySelectorAll('dd').forEach(el=>el.textContent='—');
-      byId('take-estimate').hidden=true;
+      output.forEach(el=>el.textContent='—');
       return;
     }
-    note.textContent='';
-    byId('take-estimate').hidden=false;
     const result=estimate(...fields.map(input=>input.valueAsNumber));
     for (const [key,v] of Object.entries(result)) {
-      byId('est-'+key).textContent = ['cpa','revenue'].includes(key)?reais(v,2):number(v)+(key==='roas'?'×':'');
+      const label=byId('est-'+key);
+      const text=['cpa','revenue'].includes(key)?reais(v,2):number(v)+(key==='roas'?'×':'');
+      if (text===label.textContent) continue;
+      label.textContent=text;
+      if(motion() && !label.getAnimations().length) label.animate([{opacity:.58,transform:'translateY(2px)'},{opacity:1,transform:'none'}],{duration:170});
     }
+    const {leads,qualified,sales}=result;
+    byId('bar-quality').setAttribute('width',leads?300*qualified/leads:0);
+    byId('bar-sales').setAttribute('width',leads?300*sales/leads:0);
+    byId('estimate-label').textContent=leads?pct(qualified,leads)+' dos leads se qualificam e '+pct(sales,leads)+' viram vendas.':'A verba é menor que o custo por lead.';
   }
-  fields.forEach(input=>input.addEventListener('input',()=>{
-    if (!used) measure('simular_investimento');
-    used=true; update();
-  }));
-  byId('reset-estimates').addEventListener('click',()=>{fields.forEach(el=>el.value=el.defaultValue);update();});
+  function sync(field,index){
+    const slider=sliders[index];
+    if (!field.validity.valid) return;
+    // Keep the scale stable while dragging after a larger value was entered.
+    slider.max=Math.max(Number(slider.max),field.valueAsNumber);
+    slider.value=field.value;
+    slider.setAttribute('aria-valuetext',index===2||index===3?number(field.valueAsNumber)+'%':reais(field.valueAsNumber,2));
+  }
+  fields.forEach((field,i)=>{
+    const slider=sliders[i],increment=Number(slider.dataset.increment);
+    slider.disabled=false;
+    sync(field,i);
+    field.addEventListener('input',()=>{
+      if (!used) measure('simular_investimento');
+      used=true; sync(field,i); update();
+    });
+    function slide(value){
+      field.value=Math.min(Number(slider.max),Math.max(Number(slider.min),value)).toFixed(2).replace(/\.00$/,'');
+      field.dispatchEvent(new Event('input'));
+    }
+    slider.addEventListener('input',()=>{
+      const value=slider.valueAsNumber;
+      slide(value===Number(slider.max)?value:Math.round(value/increment)*increment);
+    });
+    slider.addEventListener('keydown',e=>{
+      const direction={ArrowRight:1,ArrowUp:1,ArrowDown:-1,ArrowLeft:-1}[e.key];
+      if(direction){e.preventDefault(); slide(slider.valueAsNumber+direction*increment)}
+    });
+  });
+  byId('reset-estimates').addEventListener('click',()=>{
+    fields.forEach((field,i)=>{field.value=field.defaultValue;sliders[i].max=caps[i];sync(field,i)});
+    update();
+  });
   update();
 }
 export function mount(root, measure) {

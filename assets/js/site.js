@@ -153,3 +153,25 @@
     }
   }
 })();
+
+(() => {
+  const header = document.querySelector('.site-header');
+  if (header) {
+    let scrolled;
+    const pin = () => {
+      if (scrolled === (scrollY > 8)) return;
+      scrolled = scrollY > 8;
+      header.classList.toggle('scrolled',scrolled);
+    };
+    addEventListener('scroll',pin,{passive:true});
+    pin();
+  }
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      entry.target.classList.add('revealed');
+      observer.unobserve(entry.target);
+    }
+  },{threshold:.08});
+  document.querySelectorAll('.catalogue-item,.catalog-product,.section-top,.case-screenshot,.traffic-door-copy').forEach(el=>observer.observe(el));
+})();

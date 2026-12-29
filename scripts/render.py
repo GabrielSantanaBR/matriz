@@ -96,9 +96,11 @@ def footer(active):
     chat=whatsapp_url(advertising)
     return f'''<footer class="site-footer"><div class="container">
       <div class="footer-top">
-        <div class="footer-brand">{brand()}<div class="footer-social">{external(chat,"WhatsApp ↗") if chat else ""}{external(LINKEDIN,"LinkedIn ↗")}</div></div>
-        <div class="footer-links"><p>Serviços</p><a href="{TRAFFIC['page']}">Marketing e Performance</a><a href="{TRAFFIC['page']}#planos">Planos de tráfego pago</a>{products}</div>
-        <div class="footer-links"><p>MATRIZ</p><a href="repertoire.html">Demonstrações</a><a href="prices.html">Como contratar</a><a href="index.html#sobre">Quem faz a MATRIZ</a><a href="{request}">Pedir proposta</a></div>
+        <div class="footer-brand">{brand()}<p>Sites, sistemas e publicidade.<br>Rio de Janeiro, Brasil.</p></div>
+        <div class="footer-links"><p>Marketing e Performance</p><a href="{TRAFFIC['page']}#google-ads">Google Ads</a><a href="{TRAFFIC['page']}#meta-ads">Facebook e Instagram</a><a href="{TRAFFIC['page']}#crm">CRM e leads</a><a href="{TRAFFIC['page']}#growth">MATRIZ Growth</a><a href="{TRAFFIC['page']}#planos">Comparar planos</a></div>
+        <div class="footer-links"><p>Soluções digitais</p>{products}</div>
+        <div class="footer-links"><p>MATRIZ</p><a href="index.html#sobre">Quem somos</a><a href="repertoire.html">Projetos e testes</a><a href="prices.html">Como contratar</a></div>
+        <div class="footer-links"><p>Contato</p><a href="{request}">Pedir proposta ↗</a>{external(chat,"WhatsApp ↗") if chat else ""}{external(LINKEDIN,"LinkedIn ↗")}</div>
       </div>
       <div class="footer-bottom"><span>© <span id="year" data-year>2026</span> MATRIZ</span><nav class="footer-legal" aria-label="Informações legais"><button type="button" class="measurement" hidden>Preferências de análise</button><a href="privacy.html">Privacidade</a><a href="security.html">Segurança</a></nav></div>
     </div></footer>
@@ -120,7 +122,7 @@ def write_page(path,title,description,body,*,noindex=False,contact=False,showcas
         share_alt = 'Cartão grafite com a chama e o nome MATRIZ sobre fundo laranja.'
     share_type = {'.jpg':'image/jpeg', '.png':'image/png'}[Path(urlsplit(share_url).path).suffix]
     html=f'''<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="{csp}"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#0A0B0D"><meta name="color-scheme" content="dark"><meta name="robots" content="{'noindex,follow' if noindex else 'index,follow'}"><title>{e(title)}</title><meta name="description" content="{e(description)}"><link rel="canonical" href="{url}">
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="{csp}"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#101010"><meta name="color-scheme" content="dark"><meta name="robots" content="{'noindex,follow' if noindex else 'index,follow'}"><title>{e(title)}</title><meta name="description" content="{e(description)}"><link rel="canonical" href="{url}">
 <meta property="og:locale" content="pt_BR"><meta property="og:type" content="website"><meta property="og:site_name" content="MATRIZ"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(share_description)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{share_url}"><meta property="og:image:secure_url" content="{share_url}"><meta property="og:image:type" content="{share_type}"><meta property="og:image:width" content="{share_width}"><meta property="og:image:height" content="{share_height}"><meta property="og:image:alt" content="{e(share_alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(share_description)}"><meta name="twitter:image" content="{share_url}">
 <meta name="twitter:image:alt" content="{e(share_alt)}"><link rel="icon" href="assets/brand/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/brand/icon-180.png" sizes="180x180"><link rel="preload" href="assets/fonts/space-grotesk-600.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin><link rel="manifest" href="site.webmanifest"><link rel="stylesheet" href="{asset("assets/css/matriz.css")}"><script src="{asset("assets/js/site.js")}" defer></script>{f'<script src="{asset("assets/js/contact-bundle.js")}" defer></script>' if contact else ''}{f'<script src="{asset("assets/js/preview.js")}" defer></script>' if "data-preview" in body else ""}</head>
 <body class="page-{'home' if path == 'index.html' else path.removesuffix('.html')}" itemscope itemtype="https://schema.org/Organization"><meta itemprop="url" content="{BASE}">{nav(path)}<main id="main-content" tabindex="-1">{body}</main>{footer(path)}{preview_dialog() if "data-preview" in body else ""}</body></html>'''
@@ -195,7 +197,7 @@ def case_tile(project):
         preview=product_preview(PRODUCT_BY_ID[group])
         demo=action(project['page']+'#ficha-de-precos','Testar os preços')
     else:
-        image=visual(project,sizes='(max-width: 600px) 92vw, (max-width: 1080px) 45vw, 30vw')
+        image=visual(project,sizes='(max-width: 740px) 92vw, (min-width: 1536px) 840px, 56vw')
         if url:
             preview = f'<a class="catalogue-image" href="{e(url)}" target="_blank" rel="noopener noreferrer" aria-label="Testar {e(name)} em nova aba">{image}</a>'
         else:
@@ -216,7 +218,18 @@ def case_tile(project):
 
 def campaign_tile():
     return '''<article class="catalogue-item" data-group="trafego" data-live="1" data-terms="Simulador campanha anúncio anúncios anunciar Google Ads Meta Ads Facebook Instagram tráfego pago marketing publicidade divulgação investimento verba cliques contatos vendas">
-      <a class="campaign-sample" href="assets/demos/trafego/" aria-label="Abrir o simulador de campanha"><span>Simulação de campanha</span><dl><div><dt>Cliques</dt><dd>400</dd></div><div><dt>Contatos</dt><dd>40</dd></div><div><dt>Vendas</dt><dd>10</dd></div></dl></a>
+      <a class="campaign-sample" href="assets/demos/trafego/"><span>Simulação de campanha</span>
+        <svg class="sample-path" aria-hidden="true" viewBox="0 0 600 84" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M100 42H500" stroke="#b2b5ad" stroke-width="2"/>
+          <path d="M193 35L200 42L193 49M393 35L400 42L393 49" stroke="#777a72"/>
+          <g stroke="#994512"><circle cx="100" cy="42" r="37" fill="#fce1c9" stroke="none"/>
+            <path d="M87 28L98 59L103 45L117 40ZM83 20L80 17M76 31H70M96 18L97 14"/></g>
+          <g stroke="#32578a"><circle cx="300" cy="42" r="37" fill="#dce7f6" stroke="none"/>
+            <path d="M283 51V32Q283 27 289 27H311Q317 27 317 32V47Q317 52 311 52H297L283 60ZM292 36H308M292 43H302"/></g>
+          <g stroke="#196040"><circle cx="500" cy="42" r="37" fill="#d8ebdf" stroke="none"/>
+            <path d="M484 43L495 53L516 31"/></g>
+        </svg>
+        <dl><div><dt>Cliques</dt><dd>400</dd></div><div><dt>Contatos</dt><dd>40</dd></div><div><dt>Vendas</dt><dd>10</dd></div></dl></a>
       <div class="catalogue-copy"><p class="catalogue-kind">Tráfego pago</p><h2>Simulador de anúncios</h2><p>Teste como o custo de cada clique e a taxa de conversão afetam seus pedidos.</p></div>
       <div class="catalogue-actions"><a class="button secondary" href="assets/demos/trafego/">Simular campanha</a><a class="text-link" href="trafego-pago.html#simulador">Simular por lead</a></div>
     </article>'''
@@ -291,7 +304,7 @@ def portfolio_page():
     options=''.join(f'<option value="{key}">{e(name)}</option>' for key,name in groups)
     body=f'''<div class="container catalogue-page">
       <header class="catalogue-intro"><nav class="breadcrumb" aria-label="Caminho de navegação"><a href="index.html">MATRIZ</a><span>/</span><span>Demonstrações</span></nav>
-        <h1>Demonstrações</h1><p>Abra um projeto e teste com dados de exemplo.</p></header>
+        <h1>Projetos para testar<span>.</span></h1><p>Explore uma loja, organize o caixa ou marque um horário. Cada demonstração usa dados de exemplo.</p></header>
       <section id="projetos" aria-label="Catálogo de projetos">
         <div id="catalogue-controls" class="catalogue-controls" hidden>
           <label>Buscar projeto<input type="search" id="catalogue-search" maxlength="100" placeholder="Ex.: agenda, caixa ou cardápio" aria-controls="portfolio-projects"></label>
@@ -311,12 +324,13 @@ def traffic_highlight():
         ('google','Google Ads','Aparecer nas buscas'),
         ('meta','Meta Ads','Anunciar no Instagram e no Facebook'),
         ('completo-site','Anúncios + site','Google, Facebook e Instagram com site'),
-        ('crm','CRM e leads','Organizar orçamentos e acompanhar vendas')
+        ('crm','CRM e leads','Acompanhar propostas e vendas'),
+        ('growth','MATRIZ Growth','Integrar anúncios, site e atendimento')
     ]
-    links=''.join(f'<a href="{TRAFFIC["page"]}?pacote={key}#planos"><strong>{name}</strong><span>{copy}</span><span aria-hidden="true">↗</span></a>' for key,name,copy in choices)
+    links=''.join(f'<a href="{TRAFFIC["page"]}?pacote={key}#{'growth' if key=='growth' else 'planos'}"><strong>{name}</strong><span>{copy}</span><span aria-hidden="true">↗</span></a>' for key,name,copy in choices)
     return f'''<section class="traffic-door" id="trafego-pago" aria-labelledby="traffic-title"><div class="container">
-      <div class="traffic-door-copy"><p class="division-name">Tráfego pago, CRM e automação</p><h2 id="traffic-title">Marketing e Performance</h2>
-        <p>Integramos publicidade, tecnologia e inteligência comercial para transformar investimentos digitais em oportunidades reais de crescimento.</p>
+      <div class="traffic-door-copy"><p class="division-name">Marketing e Performance</p><h2 id="traffic-title">Da primeira impressão<br>à próxima venda.</h2>
+        <p>Acompanhe o caminho entre a busca, o pedido de orçamento e a venda. Veja quais anúncios geram negócios e onde sua equipe precisa agir.</p>
         <div class="actions">{action(TRAFFIC['page'],'Ver soluções',True)}<a class="text-link" href="trafego-pago.html#simulador">Simular verba <span aria-hidden="true">→</span></a></div>
       </div>
       <div class="traffic-options">{links}</div>
@@ -326,13 +340,14 @@ def search_journey():
     return '''<fieldset class="search-journey">
       <legend class="visually-hidden">Explore as etapas do exemplo de anúncio</legend>
       <p class="journey-context">Demonstração · Pesquisa no Google</p><h2>Da busca ao pedido</h2>
+      <label class="search-sector" hidden>Segmento<select id="search-sector"><option>Construção</option><option>Comércio</option><option>Serviços</option><option>Clínicas</option><option>Loja virtual</option></select></label>
       <input class="visually-hidden" type="radio" id="etapa-busca" name="exemplo-anuncio" aria-controls="na-busca">
       <input class="visually-hidden" type="radio" id="etapa-anuncio" name="exemplo-anuncio" aria-controls="no-anuncio" checked>
       <input class="visually-hidden" type="radio" id="etapa-pedido" name="exemplo-anuncio" aria-controls="no-pedido">
       <div class="journey-switch"><label for="etapa-busca">Busca</label><label for="etapa-anuncio">Anúncio</label><label for="etapa-pedido">Pedido</label></div>
       <div class="journey-frames">
         <section class="journey-frame" id="na-busca" aria-labelledby="busca-titulo"><h3 id="busca-titulo">O que a pessoa pesquisa</h3>
-          <p class="journey-query"><span class="search-mark" aria-hidden="true"></span>onde comprar placa de drywall</p>
+          <p class="journey-query"><span class="search-mark" aria-hidden="true"></span><span id="typed-query">onde comprar placa de drywall</span></p>
           <p class="journey-explanation">Priorizamos buscas de compra na região da loja e excluímos termos como “curso de drywall”.</p></section>
         <section class="journey-frame" id="no-anuncio" aria-labelledby="anuncio-titulo"><h3 id="anuncio-titulo">Patrocinado</h3>
           <p class="journey-headline">Placas de drywall no Rio</p><p class="journey-ad-text">Placas, guias e montantes para sua obra. Consulte o estoque e peça uma cotação para retirar na loja.</p>
@@ -387,10 +402,25 @@ def demo_showcase():
         labels.append(f'<label for="escolher-{key}">{e(label)}</label>')
         image = responsive_image(project, sizes='(max-width: 840px) 90vw, (min-width: 1536px) 716px, 47vw', priority=index == 0)
         test = external(project['demo'],f'Testar <span class="visually-hidden">{name}</span><span aria-hidden="true">↗</span>','demo-open')
+        channel,step,detail,outcome=[
+            ('Instagram','Pedido no catálogo','Caixa com 6 brownies','CRM · Novo pedido'),
+            ('Site da loja','Venda registrada','Pagamento via Pix','Caixa · Receita'),
+            ('Google Ads','Horário reservado','Banho e tosa às 14h','Agenda · Confirmado')
+        ][index]
         panels.append(f'''<figure class="demo-panel" id="demo-{key}">
+          <div class="show-stage">
+            <svg class="board-circuit" aria-hidden="true" viewBox="0 0 600 402" preserveAspectRatio="none">
+              <defs><pattern id="dots-{key}" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#555451"/></pattern></defs>
+              <path d="M6 10H597V400H6Z" fill="url(#dots-{key})"/>
+              <path d="M95 32H529L563 66V315L518 360H50V95Z" class="circuit-silhouette"/>
+              <path d="M144 31H274L314 71M120 303V335L144 359H342" pathLength="1" class="circuit-wire"/>
+              <path d="M489 26h16m-8 -8v16M18 260h16m-8 -8v16" stroke="#928e87" stroke-width="1.3"/>
+            </svg>
+            <span class="circuit-source"><span class="source-symbol" aria-hidden="true"></span>{channel}</span>
           <a class="demo-screen" data-preview-group="vitrine" href="{e(project['image'])}" {preview_attrs(project)} target="_blank" rel="noopener noreferrer" aria-label="Ampliar {name}">{image}
             <svg class="demo-enlarge" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 10V5h5m4 0h5v5m0 4v5h-5m-4 0H5v-5"/></svg></a>
-          <figcaption>{test}</figcaption>
+            <div class="circuit-receipt"><span class="event-mark" aria-hidden="true">✓</span><span><small>{outcome}</small><strong>{step}</strong><span>{detail}</span></span></div>
+          </div><figcaption>{test}</figcaption>
         </figure>''')
     return f'''<fieldset class="demo-showcase" id="vitrine"><legend class="visually-hidden">Escolha uma demonstração</legend>{''.join(inputs)}
       <div class="demo-switch">{''.join(labels)}<i aria-hidden="true"></i></div>{''.join(panels)}</fieldset>'''
@@ -398,9 +428,9 @@ def demo_showcase():
 def home():
     body=f'''<div id="inicio"><section class="studio-hero"><div class="container hero-layout">
       <div class="studio-intro">
-        <h1>Sites, sistemas<br>e tráfego pago<span>.</span></h1>
-        <p class="studio-lead">Criamos sites e sistemas para o seu negócio. Também cuidamos dos anúncios no Google, Instagram e Facebook, do primeiro clique ao acompanhamento dos pedidos.</p>
-        <div class="actions">{action('repertoire.html','Ver projetos',True)}<a class="text-link" href="{TRAFFIC['page']}">Quero anunciar <span aria-hidden="true">→</span></a></div>
+        <h1>Tecnologia para<br>quem <span>vende.</span></h1>
+        <p class="studio-lead">Criamos sites e sistemas, cuidamos dos anúncios no Google e na Meta e organizamos seus contatos no CRM.</p>
+        <div class="actions">{action(TRAFFIC['page'],'Quero anunciar',True)}<a class="text-link" href="repertoire.html">Ver projetos <span aria-hidden="true">↗</span></a></div>
       </div>{demo_showcase()}
     </div></section>
 {traffic_highlight()}</div>
@@ -604,7 +634,7 @@ def metadata():
         ET.SubElement(u,'lastmod').text=modified
     ET.indent(sitemap);ET.ElementTree(sitemap).write(ROOT/'sitemap.xml',encoding='utf-8',xml_declaration=True)
     (ROOT/'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /matriz/thanks.html\nDisallow: /matriz/project.html\nSitemap: {BASE}sitemap.xml\n')
-    (ROOT/'site.webmanifest').write_text(json.dumps({'name':'MATRIZ — Tecnologia aplicada','short_name':'MATRIZ','lang':'pt-BR','start_url':'./','scope':'./','display':'browser','background_color':'#0A0B0D','theme_color':'#0A0B0D','icons':[{'src':'assets/brand/icon-192.png','sizes':'192x192','type':'image/png','purpose':'any'}]},ensure_ascii=False,indent=2)+'\n')
+    (ROOT/'site.webmanifest').write_text(json.dumps({'name':'MATRIZ — Tecnologia aplicada','short_name':'MATRIZ','lang':'pt-BR','start_url':'./','scope':'./','display':'browser','background_color':'#101010','theme_color':'#101010','icons':[{'src':'assets/brand/icon-192.png','sizes':'192x192','type':'image/png','purpose':'any'}]},ensure_ascii=False,indent=2)+'\n')
     (ROOT/'.well-known').mkdir(exist_ok=True)
     (ROOT/'.well-known/security.txt').write_text(f'Contact: {BASE}contact.html\nContact: {LINKEDIN}\nCanonical: {BASE}.well-known/security.txt\nPreferred-Languages: pt-BR, en\nExpires: 2027-09-01T00:00:00Z\nPolicy: {BASE}security.html\n')
     (ROOT/'.nojekyll').touch()

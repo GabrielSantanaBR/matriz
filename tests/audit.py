@@ -124,7 +124,14 @@ require(len(topics)==6 and all([t for t in topics if t in choice]==choice for ch
 require({a.get('data-key') for a in pages['contact.html'].choices['pacote'] if a.get('value')}==set(packages), 'Proposal and diagnosis plan IDs must agree')
 require(any('required' in a for a in traffic.matching('input',name='consent',type='checkbox')), 'Diagnosis needs consent')
 require(len(traffic.matching('details',name='resposta'))>=16, 'Marketing FAQ needs commercial guidance')
-require(len(traffic.choices['placement'])==4 and [a.get('data-stage') for a in traffic.matching('section') if 'data-stage' in a]==list('01234'), 'Marketing demonstrations missing')
+require({a['value'] for a in traffic.choices['placement']}=={'instagram','stories','reels','facebook','formulario','whatsapp'} and [a.get('data-stage') for a in traffic.matching('section') if 'data-stage' in a]==list('01234'), 'Marketing demonstrations missing')
+require({'growth','lead-history','flow-state','estimate-label'} <= traffic.ids and all('growth-'+str(i) in traffic.ids for i in range(1,7)), 'Growth and demonstrations need accessible detail views')
+require(len(traffic.choices['search-sector'])==5 and len(traffic.choices['flow-type'])==6, 'Campaign examples and sales automations missing')
+require({a.get('data-mode') for a in traffic.matching('button') if 'data-mode' in a}=={'list','board'}, 'Both CRM layouts must be available')
+require([a['data-inbox'] for a in traffic.matching('button') if 'data-inbox' in a]==list('012345'), 'Six example sources must be selectable')
+values={a['id']:a for a in traffic.matching('input',type='number') if a.get('id','').startswith('sim-')}
+ranges={a['data-for']:a for a in traffic.matching('input',type='range') if 'data-for' in a}
+require(len(values)==5 and values.keys()==ranges.keys() and all(ranges[k].get('aria-label') and ranges[k]['value']==v['value'] and float(ranges[k]['data-increment'])>0 for k,v in values.items()), 'Simulator sliders must match their numeric controls')
 lab_path = 'assets/js/marketing-demos.js'
 lab_url = lab_path+'?v='+hashlib.sha256((PUBLIC/lab_path).read_bytes()).hexdigest()[:12]
 require(traffic.matching('div', **{'data-modules':lab_url}) and not traffic.matching('script', src=lab_url), 'Marketing exercises should load on demand and use the file hash')

@@ -73,3 +73,9 @@
 .product-screen-image:has(img[src*="coffee-five"]), .catalogue-image:has(img[src*="coffee-five"]) { background: #30291f; }
 .catalogue-image:has(img[src*="capa-pata"]), .product-screen-image:has(img[src*="painel-atendimento"]) { background: #faf9f6; }
 .catalogue-image:has(img[src*="capa-nossas"]) { background: #341d16; }
+@media(min-width:681px) {
+ .page-home .catalog-section .four-products { grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--breath) var(--gutter); }
+ .page-home .four-products .catalog-product h3 { font-size:var(--subtitle); }
+ .page-home .four-products .catalog-product .price-sample { font-size:min(3.15cqw,1.25rem); gap:.68em; }
+ .page-home .four-products .price-sample .sheet-control input { min-height:32px; }
+}

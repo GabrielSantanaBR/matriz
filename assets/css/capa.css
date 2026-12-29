@@ -136,3 +136,73 @@
 @media (prefers-reduced-motion:reduce) {
   .page-home .actions a, .page-home .actions span, .demo-switch i, .demo-screen img { transition: none; transform: none; }
 }
+
+/* The catalogue, cash register and booking screens form one working illustration. */
+.page-home .studio-hero { overflow:clip; }
+.page-home .studio-hero .hero-layout { grid-template-columns:minmax(0, .9fr) minmax(0,1.1fr); gap:var(--gutter); padding-block:clamp(2.5rem,4.8vw,5.5rem) var(--breath); }
+.studio-intro h1 { font-size:min(14.35cqw,5.65rem); line-height:1.01; letter-spacing:-.066em; }
+.studio-lead { max-width:41ch; margin-top:1.5rem; font-size:clamp(1.02rem,1.32vw,1.22rem); color:var(--muted); }
+.demo-showcase { container-type:inline-size; row-gap:1.1rem; max-width:49rem; margin-inline:auto; }
+.show-stage { position:relative; grid-area:1/1/2/-1; aspect-ratio:600/402; isolation:isolate; }
+.board-circuit { position:absolute; inset:0; width:100%; height:100%; z-index:-1; }
+.circuit-silhouette { fill:#e67e40; }
+.circuit-wire { stroke:#ffd5b3; fill:none; stroke-width:2; }
+.page-home .show-stage .demo-screen { position:absolute; inset:16% 4.8% auto auto; width:87%; aspect-ratio:2; box-shadow:0 14px 32px #0005; border-radius:var(--panel-radius); }
+.circuit-source,.circuit-receipt { display:inline-flex; position:absolute; align-items:center; gap:.72em; box-shadow:var(--shadow); font-size:clamp(.82rem,2.45cqw,1.1rem); }
+.circuit-source { bottom:86%; left:3%; background:#262626; font-weight:600; padding:.55em 1.1em; color:white; border-radius:var(--radius); }
+.source-symbol { width:.74em; height:.74em; border:2px solid var(--hot); display:inline-block; transform:rotate(45deg); }
+.circuit-receipt { background:var(--paper); color:var(--ink); right:0; bottom:1.8%; line-height:1.35; border-radius:.5rem; padding:.85em 1.3em .95em 1em; gap:.92em; }
+.circuit-receipt small { display:block; font-size:.83em; color:#645e57; }
+.circuit-receipt strong { display:block; margin:.15em 0; font:600 1.27em/1.15 var(--display); letter-spacing:-.04em; }
+.circuit-receipt span span { font-size:.9em; }
+.event-mark { display:grid; place-items:center; width:2em; height:2em; background:#d6e8dc; color:#116343; border-radius:50%; font-weight:600; }
+.demo-switch i { background:#393837; }
+.demo-switch label { font-size:.94rem; }
+.demo-switch label[for] { color:#c2c2bf; }
+.demo-showcase input:checked ~ .demo-switch label { transition:color var(--quick); }
+.demo-showcase #escolher-catalogo:checked ~ .demo-switch [for=escolher-catalogo],
+.demo-showcase #escolher-caixa:checked ~ .demo-switch [for=escolher-caixa],
+.demo-showcase #escolher-agenda:checked ~ .demo-switch [for=escolher-agenda] { color:#ffad79; }
+.demo-open [aria-hidden] { color:var(--hot); }
+.traffic-door,.page-home .catalog-section,.page-home .home-close { border:0; }
+.traffic-door .container { grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); gap:var(--gutter); }
+.traffic-options a { padding:.94rem 0; }
+.traffic-options strong { letter-spacing:-.04em; }
+.traffic-door-copy h2,.page-home .catalog-section h2 { font-size:var(--headline); }
+@media (min-width:841px) and (max-width:1080px) {
+ .studio-lead { font-size:1rem; }
+ .circuit-receipt { font-size:.78rem; }
+ .demo-switch label,.demo-open { font-size:.84rem; }
+}
+@media(max-width:840px){
+ .page-home .studio-hero .hero-layout,.traffic-door .container { grid-template-columns:minmax(0,1fr); gap:2rem; }
+ .page-home .studio-hero .hero-layout { padding-block:2.6rem 2rem; }
+ .studio-lead { max-width:51ch; margin-top:1.15rem; }
+ .studio-intro h1 { font-size:min(14.25cqw,4.15rem); }
+ .demo-showcase { max-width:39rem; }
+}
+@media(max-width:540px){
+ .page-home .studio-hero .hero-layout { padding-top:2.05rem; }
+ .demo-showcase { row-gap:.45rem; }
+ .show-stage { aspect-ratio:600/446; margin-inline:-.45rem; }
+ .page-home .show-stage .demo-screen { inset:18% 2.2% auto auto; width:93.5%; border-radius:.38rem; }
+ .circuit-source { bottom:84%; font-size:.77rem; }
+ .circuit-receipt { font-size:.76rem; gap:.6em; padding:.7em .9em; bottom:1%; }
+ .circuit-receipt small { display:none; }
+ .circuit-receipt strong { font-size:1.16em; }
+ .demo-switch label { font-size:.82rem; }
+ .traffic-door-copy h2 { font-size:clamp(1.7rem,8vw,2.25rem); }
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes wire { from {stroke-dashoffset:1;} }
+ @keyframes order-in { from { opacity:0; transform:translateY(10px) scale(.98); } }
+ .show-stage .circuit-source { animation:frame-in var(--switch) var(--ease); }
+ .show-stage .circuit-wire { stroke-dasharray:1; animation:wire .85s ease-in-out both; }
+ .show-stage .circuit-receipt { animation:order-in .46s var(--ease) .38s both; }
+ @supports(animation-timeline:view()) {
+  @media(min-width:1025px) {
+    .board-circuit { animation:plane linear both; animation-timeline:view(block); animation-range:exit 0% exit 100%; }
+    @keyframes plane { to { transform:translateY(16px); } }
+  }
+ }
+}
