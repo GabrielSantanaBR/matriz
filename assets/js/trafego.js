@@ -44,13 +44,15 @@
   }
   function followScroll() {
     if (!inStory || compact.matches || document.hidden) return;
-    const mid=(innerHeight + nav.getBoundingClientRect().bottom)*.5;
-    const distances=chapters.map(el=>{
-      const box=el.getBoundingClientRect();
-      return Math.abs(box.top+box.height/2-mid);
-    });
     if (focusY!==undefined && Math.abs(scrollY-focusY)<40) return;
     focusY=undefined;
+    // Keep the first chapter selected on direct entry, including tall displays.
+    const top=nav.getBoundingClientRect().bottom;
+    const readingLine=top+Math.min(300,(innerHeight-top)*.45);
+    const distances=chapters.map(el=>{
+      const box=el.getBoundingClientRect();
+      return Math.abs(box.top+box.height/2-readingLine);
+    });
     setStep(distances.indexOf(Math.min(...distances)));
   }
   stepButtons.forEach((button,i)=>button.addEventListener('click',()=>{
